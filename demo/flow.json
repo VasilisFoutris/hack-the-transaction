@@ -2,7 +2,7 @@
   "steps": [
     {
       "id": "1",
-      "say": "Without Cosign, one tout with 34 accounts buys 68 derby tickets.",
+      "say": "Without Cosign, one scalper with 34 accounts buys 68 derby tickets.",
       "criterion": "Relevance",
       "simulated": true,
       "flow": [
@@ -10,7 +10,7 @@
           "goto": "/problem"
         },
         {
-          "click": "[data-testid=tout-run]"
+          "click": "[data-testid=scalper-run]"
         },
         {
           "expect": {
@@ -96,19 +96,19 @@
     },
     {
       "id": "5",
-      "say": "The same tout with Cosign on: 34 accounts stop at 2 tickets. One card behind ten Passes is flagged.",
+      "say": "The same scalper with Cosign on: 34 accounts stop at 2 tickets. One card behind ten Passes is flagged.",
       "criterion": "Impact and originality",
       "simulated": true,
       "flow": [
         {
-          "goto": "/tout"
+          "goto": "/scalper"
         },
         {
-          "click": "[data-testid=tout-run]"
+          "click": "[data-testid=scalper-run]"
         },
         {
           "expect": {
-            "selector": "[data-testid=tout-tickets]",
+            "selector": "[data-testid=scalper-tickets]",
             "text": "2",
             "exact": false
           }
@@ -151,7 +151,7 @@
     },
     {
       "id": "7",
-      "say": "The result in numbers: tout 68 to 2, Maria 2 of 2, every decision in the audit log.",
+      "say": "The result in numbers: scalper 68 to 2, Maria 2 of 2, every decision in the audit log.",
       "criterion": "Demo clarity",
       "simulated": true,
       "replays": true,
@@ -161,7 +161,7 @@
         },
         {
           "expect": {
-            "selector": "[data-testid=result-tout]",
+            "selector": "[data-testid=result-scalper]",
             "text": "68",
             "exact": false
           }

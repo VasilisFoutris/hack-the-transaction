@@ -6,8 +6,8 @@ import { hasPasskeySupport, registerCredential, signMandate, softwarePublicKey }
 
 /** What the reset function answers for a scene. Pass tokens only, never a person key. */
 export type ScenePerson = { passToken: string; passId: string; pseudonym: string; used: number; cap: number; ticketIds: string[]; claims: Claims; credential?: 'passkey' | 'software' };
-export type ToutSummary = { off?: number; on?: number; flagged?: number; at: string };
-export type Scene = { scene: number; maria?: ScenePerson; friend?: ScenePerson; mariaBought?: number; tout?: ToutSummary | null; decisions: number };
+export type ScalperSummary = { off?: number; on?: number; flagged?: number; at: string };
+export type Scene = { scene: number; maria?: ScenePerson; friend?: ScenePerson; mariaBought?: number; scalper?: ScalperSummary | null; decisions: number };
 
 /** Maria's demo document (made up, as the event rules ask) and her friend's first name. */
 export const MARIA_DOC = { name: 'Maria Rossi', country: 'IT', docType: 'id', docNumber: 'CA12345AB', birthDate: '1994-03-12' } as const;

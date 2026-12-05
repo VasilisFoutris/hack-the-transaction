@@ -7,11 +7,11 @@ import { softwareCredential } from '../../server/checkout/signature';
 import { transfer } from '../../server/checkout/transfer';
 import { issuePass, personKey, signPassToken } from '../../server/identity/pass';
 import { getStore, memoryStore, type Store } from '../../server/store';
-import { lastTout, runTout, type ToutSummary } from '../../server/tout/run';
+import { lastScalper, runScalper, type ScalperSummary } from '../../server/scalper/run';
 
 /**
  * Scenes: each demo step runs alone. POST { scene: 1..7 } clears the store and builds the state the
- * step starts from, with the same server functions the steps use (issuePass, decide, transfer, runTout).
+ * step starts from, with the same server functions the steps use (issuePass, decide, transfer, runScalper).
  *
  * The scene is built on a private Map store and then copied to the real store in one parallel write,
  * so a scene costs one round of Blobs calls on the site instead of one per check. Enrolment skips OBP
@@ -26,7 +26,7 @@ type SceneAnswer = {
   friend?: Person;
   /** Step 7: tickets Maria and her agent bought, read from the audit log (a transfer later lowers her count). */
   mariaBought?: number;
-  tout?: ToutSummary | null;
+  scalper?: ScalperSummary | null;
   decisions: number;
   replayed: boolean;
   seed: boolean;
@@ -104,7 +104,7 @@ async function build(n: number, base: CheckoutDeps): Promise<{ answer: SceneAnsw
   const answer: SceneAnswer = { scene: n, decisions: 0, replayed: false, seed: false };
 
   if (n === 3 || n === 4 || n === 6 || n === 7) {
-    if (n === 7) await runTout(s.deps, { cosign: false });
+    if (n === 7) await runScalper(s.deps, { cosign: false });
     const maria = await s.enrol(MARIA);
     await s.buy(maria.token, MARIA);
     let friend: { pass: Pass; token: string } | null = null;
@@ -114,7 +114,7 @@ async function build(n: number, base: CheckoutDeps): Promise<{ answer: SceneAnsw
     }
     if (n === 7) {
       await s.buy(maria.token, MARIA, 12000, 'agent', await s.signMandate(maria.pass));
-      await runTout(s.deps, { cosign: true });
+      await runScalper(s.deps, { cosign: true });
     }
     if (n === 6 || n === 7) friend = await s.enrol(FRIEND);
     if (n === 7 && friend) {
@@ -126,7 +126,7 @@ async function build(n: number, base: CheckoutDeps): Promise<{ answer: SceneAnsw
     if (n === 7) {
       const events = await Promise.all((await store.list('audit/')).map((k) => store.get<{ pseudonym: string; outcome: string; reason: string }>(k)));
       answer.mariaBought = events.filter((e) => e?.pseudonym === answer.maria!.pseudonym && e.outcome === 'allowed').length;
-      answer.tout = await lastTout(store);
+      answer.scalper = await lastScalper(store);
     }
   }
 

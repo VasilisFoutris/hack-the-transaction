@@ -4,9 +4,9 @@ import { Big, Failure, Panel, Stat, StepFrame, primaryButton } from '../../compo
 import { AnswerBadge } from '../../components/SimulatedBadge';
 import { api } from '../../lib/api';
 import { STEPS } from '../steps';
-import { OUTCOME_WORDS, REASON_WORDS, errorText, useScene, type ToutSummary } from '../scene';
+import { OUTCOME_WORDS, REASON_WORDS, errorText, useScene, type ScalperSummary } from '../scene';
 
-type Audit = { items: AuditEvent[]; tout: ToutSummary | null };
+type Audit = { items: AuditEvent[]; scalper: ScalperSummary | null };
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
@@ -22,15 +22,15 @@ export function Step7() {
 
   const story = scene.phase === 'ready' ? scene.scene : null;
   const items = audit.phase === 'ready' ? audit.data.items : [];
-  const tout = (audit.phase === 'ready' ? audit.data.tout : null) ?? story?.tout ?? null;
+  const scalper = (audit.phase === 'ready' ? audit.data.scalper : null) ?? story?.scalper ?? null;
   const known = story !== null && audit.phase === 'ready';
 
   return (
     <StepFrame step={STEPS[6]} badge={scene.phase === 'ready' ? <AnswerBadge replayed={scene.replayed} seed={scene.seed} /> : null}>
       <Panel title="The derby, start to finish">
         <div className="grid grid-cols-3 gap-8">
-          <Stat label="tout tickets, without and with Cosign">
-            <Big testId="result-tout" size={64} tone="accent">{tout?.off !== undefined && tout.on !== undefined ? `${tout.off} → ${tout.on}` : '…'}</Big>
+          <Stat label="scalper tickets, without and with Cosign">
+            <Big testId="result-scalper" size={64} tone="accent">{scalper?.off !== undefined && scalper.on !== undefined ? `${scalper.off} → ${scalper.on}` : '…'}</Big>
           </Stat>
           <Stat label="bought by Maria and her agent, one cap">
             <Big testId="result-maria" size={64}>{story?.mariaBought !== undefined ? `${story.mariaBought} of ${story.maria?.cap ?? 2}` : '…'}</Big>
@@ -66,7 +66,7 @@ export function Step7() {
             )}
           </tbody>
         </table>
-        <p className="mt-4 text-base text-slate-500">The tout runs in steps 1 and 5 are simulations with their own accounts, so only their totals appear here.</p>
+        <p className="mt-4 text-base text-slate-500">The scalper runs in steps 1 and 5 are simulations with their own accounts, so only their totals appear here.</p>
       </Panel>
       {scene.phase === 'failed' && <Failure message={scene.message} />}
       {audit.phase === 'failed' && <Failure message={audit.message} />}

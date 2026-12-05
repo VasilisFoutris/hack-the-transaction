@@ -10,13 +10,13 @@ Built for Hack The Transaction, Milan, 5 December 2026.
 
 Seven steps, each with its own page:
 
-1. `/problem`: without Cosign, one tout with 34 accounts buys 68 derby tickets.
+1. `/problem`: without Cosign, one scalper with 34 accounts buys 68 derby tickets.
 2. `/pass`: Maria passes the bank check once, gets one Human Pass and buys one ticket. The shop sees only a pseudonym.
 3. `/agent`: Maria signs a mandate with her passkey. Her agent buys one more ticket inside it. Her cap shows 2 of 2.
 4. `/approval`: the agent tries a €120 ticket. That is over the mandate, so Maria gets an approval request.
-5. `/tout`: the same tout with Cosign on. 34 accounts stop at 2 tickets. One card behind ten Passes is flagged.
+5. `/scalper`: the same scalper with Cosign on. 34 accounts stop at 2 tickets. One card behind ten Passes is flagged.
 6. `/transfer`: Maria passes a ticket to a friend at face value. The friend's cap counts it.
-7. `/result`: tout 68 to 2, Maria 2 of 2, every decision in the audit log.
+7. `/result`: scalper 68 to 2, Maria 2 of 2, every decision in the audit log.
 
 Each page sets up the state it needs, so any step runs on its own. The arrow keys move between steps.
 
@@ -51,7 +51,7 @@ Every call to the Open Bank Project, Stripe and Claude goes through `server/fall
 
 ## Simulated in this demo
 
-- The tout's accounts, IPs and documents are made up. Cosign never reads IPs.
+- The scalper's accounts, IPs and documents are made up. Cosign never reads IPs.
 - Payments run on Stripe test mode with test cards. No money moves.
 - The agent, unless an Anthropic API key is set.
 - The passkey on any browser without one, where a software key signs.

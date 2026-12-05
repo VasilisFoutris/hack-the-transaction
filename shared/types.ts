@@ -23,4 +23,4 @@ export type Answer<T> = T & { replayed: boolean; seed: boolean };
 export const CAP_PER_EVENT = 2;
 export const SHARED_THRESHOLD = 3; // one card or device on this many Passes or more asks for a step-up
 export const DEMO = { merchant: 'inter-tickets', event: 'derby-2026-12-13', faceCents: 6000 } as const;
-export const TEST_CARDS = { maria: 'tok_mastercard', friend: 'tok_amex', tout: 'tok_visa' } as const;
+export const TEST_CARDS = { maria: 'tok_mastercard', friend: 'tok_amex', scalper: 'tok_visa' } as const;

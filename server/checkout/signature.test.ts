@@ -76,7 +76,7 @@ describe('verifyMandate, software key', () => {
 
   it('refuses a mandate whose passId is not the Pass', async () => {
     const { key, pass } = await softwareSetup();
-    const foreign = { ...mandate, passId: 'pass_tout' };
+    const foreign = { ...mandate, passId: 'pass_scalper' };
     const signed: SignedMandate = { mandate: foreign, assertion: await softwareSign(key.privateKey, foreign), kind: 'software' };
     expect(await verifyMandate(signed, pass, RP_ID, ORIGIN)).toEqual({ ok: false, reason: 'bad_signature' });
   });

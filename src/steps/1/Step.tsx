@@ -5,25 +5,25 @@ import { STEPS } from '../steps';
 import { errorText, post, useScene } from '../scene';
 import { useCount } from '../useCount';
 
-type Tout = { tickets: number; accounts: number };
+type Scalper = { tickets: number; accounts: number };
 
-/** Step 1: the tout with Cosign off. The counter climbs to 68. */
+/** Step 1: the scalper with Cosign off. The counter climbs to 68. */
 export function Step1() {
   const scene = useScene(1);
-  const [run, setRun] = useState<{ phase: 'idle' | 'running' } | { phase: 'done'; tout: Tout } | { phase: 'failed'; message: string }>({ phase: 'idle' });
-  const shown = useCount(run.phase === 'done' ? run.tout.tickets : null, 1800);
+  const [run, setRun] = useState<{ phase: 'idle' | 'running' } | { phase: 'done'; scalper: Scalper } | { phase: 'failed'; message: string }>({ phase: 'idle' });
+  const shown = useCount(run.phase === 'done' ? run.scalper.tickets : null, 1800);
 
   const go = async () => {
     setRun({ phase: 'running' });
     try {
-      const { data } = await post<Tout>('/api/tout', { cosign: false });
-      setRun({ phase: 'done', tout: data });
+      const { data } = await post<Scalper>('/api/scalper', { cosign: false });
+      setRun({ phase: 'done', scalper: data });
     } catch (e) { setRun({ phase: 'failed', message: errorText(e) }); }
   };
 
   return (
     <StepFrame step={STEPS[0]} badge={<SimulatedBadge kind="simulated" />}>
-      <Panel title="One tout, a bot script and a shop with no idea who is buying">
+      <Panel title="One scalper, a bot script and a shop with no idea who is buying">
         <div className="grid grid-cols-3 gap-8">
           <Stat label="accounts, each with its own email and IP"><Big>34</Big></Stat>
           <Stat label="tickets per account, the shop's only rule"><Big>2</Big></Stat>
@@ -35,8 +35,8 @@ export function Step1() {
       </p>
       {scene.phase === 'failed' && <Failure message={scene.message} />}
       {run.phase === 'failed' && <Failure message={run.message} />}
-      <button type="button" data-testid="tout-run" className={primaryButton} disabled={scene.phase !== 'ready' || run.phase === 'running'} onClick={go}>
-        {run.phase === 'running' ? 'Running the tout' : run.phase === 'done' ? 'Run it again' : 'Run the tout without Cosign'}
+      <button type="button" data-testid="scalper-run" className={primaryButton} disabled={scene.phase !== 'ready' || run.phase === 'running'} onClick={go}>
+        {run.phase === 'running' ? 'Running the scalper' : run.phase === 'done' ? 'Run it again' : 'Run the scalper without Cosign'}
       </button>
     </StepFrame>
   );

@@ -5,13 +5,13 @@ import { STEPS } from '../steps';
 import { errorText, post, useScene } from '../scene';
 import { useCount } from '../useCount';
 
-type Tout = { tickets: number; accounts: number; flagged: number; cardRing?: { passes: number; bought: number; flagged: number } };
+type Scalper = { tickets: number; accounts: number; flagged: number; cardRing?: { passes: number; bought: number; flagged: number } };
 
-/** Step 5: the same tout with Cosign on. 34 accounts are one person, so the counter stops at 2. The card ring is flagged. */
+/** Step 5: the same scalper with Cosign on. 34 accounts are one person, so the counter stops at 2. The card ring is flagged. */
 export function Step5() {
   const scene = useScene(5);
-  const [run, setRun] = useState<{ phase: 'idle' | 'running' } | { phase: 'done'; tout: Tout } | { phase: 'failed'; message: string }>({ phase: 'idle' });
-  const done = run.phase === 'done' ? run.tout : null;
+  const [run, setRun] = useState<{ phase: 'idle' | 'running' } | { phase: 'done'; scalper: Scalper } | { phase: 'failed'; message: string }>({ phase: 'idle' });
+  const done = run.phase === 'done' ? run.scalper : null;
   const shown = useCount(done ? done.tickets : null, 900);
   const counted = done !== null && shown === done.tickets;
   const ring = done?.cardRing;
@@ -19,8 +19,8 @@ export function Step5() {
   const go = async () => {
     setRun({ phase: 'running' });
     try {
-      const { data } = await post<Tout>('/api/tout', { cosign: true });
-      setRun({ phase: 'done', tout: data });
+      const { data } = await post<Scalper>('/api/scalper', { cosign: true });
+      setRun({ phase: 'done', scalper: data });
     } catch (e) { setRun({ phase: 'failed', message: errorText(e) }); }
   };
 
@@ -29,7 +29,7 @@ export function Step5() {
       <Panel title="34 accounts, one identity document, so one person">
         <div className="grid grid-cols-3 gap-8">
           <Stat label="accounts, each enrolling again"><Big>34</Big></Stat>
-          <Stat label="tickets bought, the cap of one person"><Big testId="tout-tickets" tone="accent">{shown}</Big></Stat>
+          <Stat label="tickets bought, the cap of one person"><Big testId="scalper-tickets" tone="accent">{shown}</Big></Stat>
           <Stat label="without Cosign, from step 1"><Big tone="muted">68</Big></Stat>
         </div>
         <p className="mt-5 text-xl text-slate-600">
@@ -48,8 +48,8 @@ export function Step5() {
       </Panel>
       {scene.phase === 'failed' && <Failure message={scene.message} />}
       {run.phase === 'failed' && <Failure message={run.message} />}
-      <button type="button" data-testid="tout-run" className={primaryButton} disabled={scene.phase !== 'ready' || run.phase === 'running'} onClick={go}>
-        {run.phase === 'running' ? 'Running the tout' : done ? 'Run it again' : 'Run the tout with Cosign'}
+      <button type="button" data-testid="scalper-run" className={primaryButton} disabled={scene.phase !== 'ready' || run.phase === 'running'} onClick={go}>
+        {run.phase === 'running' ? 'Running the scalper' : done ? 'Run it again' : 'Run the scalper with Cosign'}
       </button>
     </StepFrame>
   );

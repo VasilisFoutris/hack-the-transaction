@@ -110,16 +110,16 @@ describe('decide', () => {
     expect(await decide(buy(maria.token, { qty: 2 }), deps)).toMatchObject({ outcome: 'refused', reason: 'cap_full', used: 1 });
   });
 
-  it('asks a fourth Pass on the tout card for a step-up, after three others paid with it', async () => {
+  it('asks a fourth Pass on the scalper card for a step-up, after three others paid with it', async () => {
     const { store, stripe, deps } = setup();
     for (const doc of ['T0001', 'T0002', 'T0003']) {
-      const tout = await enrol(store, doc);
-      expect(await decide(buy(tout.token, { cardToken: TEST_CARDS.tout, deviceId: `device-${doc}` }), deps)).toMatchObject({ outcome: 'allowed' });
+      const scalper = await enrol(store, doc);
+      expect(await decide(buy(scalper.token, { cardToken: TEST_CARDS.scalper, deviceId: `device-${doc}` }), deps)).toMatchObject({ outcome: 'allowed' });
     }
     const fourth = await enrol(store, 'T0004');
-    expect(await decide(buy(fourth.token, { cardToken: TEST_CARDS.tout, deviceId: 'device-T0004' }), deps)).toMatchObject({ outcome: 'step_up', reason: 'shared_card', used: 0 });
+    expect(await decide(buy(fourth.token, { cardToken: TEST_CARDS.scalper, deviceId: 'device-T0004' }), deps)).toMatchObject({ outcome: 'step_up', reason: 'shared_card', used: 0 });
     expect(stripe.intents.create).toHaveBeenCalledTimes(3);
-    expect(await store.get<string[]>(`card/fp_${TEST_CARDS.tout}`)).toHaveLength(4);
+    expect(await store.get<string[]>(`card/fp_${TEST_CARDS.scalper}`)).toHaveLength(4);
   });
 
   it('asks a fourth Pass on one device for a step-up', async () => {
