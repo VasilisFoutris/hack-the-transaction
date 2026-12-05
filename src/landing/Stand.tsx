@@ -3,6 +3,8 @@
  * Each seat is a backrest and a cushion, rotated to face the pitch.
  */
 
+import type { CSSProperties } from 'react';
+
 export type SeatState = 'open' | 'scalper' | 'maria' | 'fan';
 
 const ROWS = [15, 16, 18, 19]; // front row first
@@ -62,7 +64,7 @@ export function Stand({ states, delays }: { states: SeatState[]; delays?: number
           key={i}
           transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.angle.toFixed(2)}) scale(${p.scale})`}
         >
-          <g className={`cl-seat is-${states[i]}`} style={delays ? { transitionDelay: `${delays[i]}ms` } : undefined}>
+          <g className={`cl-seat is-${states[i]}`} style={delays ? ({ '--d': `${delays[i]}ms` } as CSSProperties) : undefined}>
             <rect x={-13} y={-27} width={26} height={20} rx={6} className="cl-seat-back" />
             <rect x={-14} y={-9} width={28} height={9} rx={3} className="cl-seat-cushion" />
           </g>

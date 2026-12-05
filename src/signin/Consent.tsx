@@ -18,7 +18,7 @@ export function Plain({ brand, children }: { brand: ReactNode; children: ReactNo
 }
 
 export const CosignBrand = () => (
-  <img src="/assets/logo/Cosign-Logo-blue.png" alt="Cosign" className="h-7 w-auto sm:h-8" />
+  <img src="/assets/logo/cosign-wordmark-blue.png" alt="cosign" className="h-7 w-auto sm:h-8" />
 );
 
 /** Cosign's consent page: the shop's request, what the shop will get and one passkey tap. */

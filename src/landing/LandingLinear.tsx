@@ -4,6 +4,7 @@ import './landing-linear.css';
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { Ecosystem } from './Ecosystem';
+import { HeroTrail } from './HeroTrail';
 import { MARIA_SEATS, RANK, SEAT_COUNT, Stand, type SeatState } from './Stand';
 import { useFirstView } from './useFirstView';
 
@@ -36,6 +37,30 @@ function prefersReducedMotion() {
 
 type Phase = 'idle' | 'buying' | 'cosign';
 const BUY_MS = 30;
+const FLIP_GAP_MS = 14; // seats fold over one after another, in the order the scalper bought them
+
+/** While `on`, counts from `from` down to `to` over `ms`; shows `to` at once with reduced motion. */
+function useCountDown(on: boolean, from: number, to: number, ms: number) {
+  const [value, setValue] = useState(to);
+  useEffect(() => {
+    if (!on) return;
+    if (prefersReducedMotion()) {
+      setValue(to);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / ms);
+      setValue(Math.round(from - (from - to) * t));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    setValue(from);
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [on, from, to, ms]);
+  return value;
+}
 
 function seatStates(phase: Phase, sold: number): SeatState[] {
   return Array.from({ length: SEAT_COUNT }, (_, i) => {
@@ -104,7 +129,8 @@ function StandStage() {
 
   const withCosign = phase === 'cosign';
   const states = seatStates(phase, sold);
-  const delays = withCosign ? RANK.map((r) => r * 14) : undefined;
+  const delays = withCosign ? RANK.map((r) => r * FLIP_GAP_MS) : undefined;
+  const scalperLeft = useCountDown(withCosign, SEAT_COUNT, 2, SEAT_COUNT * FLIP_GAP_MS + 300);
 
   return (
     <div className="cl-stage">
@@ -144,15 +170,15 @@ function StandStage() {
         <Stand states={states} delays={delays} />
         <div className="cl-stand-caption">
           {withCosign ? (
-            <p className="cl-stand-line">
-              <span className="cl-stand-big is-good">2</span>
+            <p className="cl-stand-line" key="with">
+              <span className="cl-stand-big is-good">{scalperLeft}</span>
               <span>
                 seats go to the scalper, because his 34 accounts belong to one person with one cap. The other 66 go to
                 fans, Maria among them.
               </span>
             </p>
           ) : (
-            <p className="cl-stand-line">
+            <p className="cl-stand-line" key="without">
               <span className="cl-stand-big is-bad">{phase === 'idle' ? 0 : sold}</span>
               <span>
                 of 68 seats sold in 2 seconds to one scalper, who runs 34 accounts that every shop takes for 34
@@ -327,7 +353,7 @@ function Phone({ go }: { go: (to: string) => void }) {
           <div className={`cl-notice ${arrived ? 'is-in' : ''}`}>
             <div className="cl-notice-top">
               <img src="/assets/logo/Cosign-Symbol-blue.png" alt="" className="cl-notice-icon" />
-              <span>Cosign</span>
+              <span>cosign</span>
             </div>
             <p className="cl-notice-title">Approve a €120 derby ticket?</p>
             <p className="cl-notice-desc">Your agent found a seat €40 over your €80 limit and nothing has been charged yet.</p>
@@ -387,7 +413,7 @@ export function LandingLinear({ go }: { go: (to: string) => void }) {
       <header className="cl-header">
         <div className="cl-wrap cl-header-inner">
           <RouteLink to="/" go={go} className="cl-logo-link">
-            <img src="/assets/logo/Cosign-Logo-blue.png" alt="Cosign" className="cl-logo" />
+            <img src="/assets/logo/cosign-wordmark-blue.png" alt="cosign" className="cl-logo" />
           </RouteLink>
           <RouteLink to="/problem" go={go} className="cl-btn cl-btn-dark cl-btn-sm">
             Start the demo
@@ -397,6 +423,7 @@ export function LandingLinear({ go }: { go: (to: string) => void }) {
 
       <main id="landing-content" tabIndex={-1}>
         <section className="cl-hero">
+          <HeroTrail />
           <div className="cl-wrap">
             <div className="cl-hero-grid">
               <h1 className="cl-h1">
@@ -488,7 +515,7 @@ export function LandingLinear({ go }: { go: (to: string) => void }) {
 
       <footer className="cl-footer">
         <div className="cl-wrap cl-footer-inner">
-          <img src="/assets/logo/Cosign-Logo-blue.png" alt="Cosign" className="cl-logo" />
+          <img src="/assets/logo/cosign-wordmark-blue.png" alt="cosign" className="cl-logo" />
           <p className="cl-footer-note">
             Built for Hack The Transaction in Milan on 5 December 2026. Payments run in Stripe test mode and the bank
             check uses the Open Bank Project sandbox, so no money moves.

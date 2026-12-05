@@ -10,7 +10,7 @@ export function Shell({ step, go, children }: { step: Step; go: (path: string) =
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-8 gap-y-3 px-5 py-4 sm:px-10">
           <a href="/" onClick={(e) => { e.preventDefault(); go('/'); }} className="shrink-0" aria-label="Cosign home">
-            <img src="/assets/logo/Cosign-Logo-blue.png" alt="Cosign" className="h-7 w-auto sm:h-8" />
+            <img src="/assets/logo/cosign-wordmark-blue.png" alt="cosign" className="h-7 w-auto sm:h-8" />
           </a>
           <div className="order-3 flex w-full flex-col gap-1.5 sm:order-none sm:w-auto sm:flex-1">
             <nav data-testid="step-nav" aria-label="Demo steps" className="flex items-center gap-1.5">

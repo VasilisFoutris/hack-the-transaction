@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useFirstView } from './useFirstView';
 
 /**
@@ -74,7 +74,7 @@ function EcosystemMap() {
           <circle cx={HUB.x} cy={HUB.y} r="74" className="cl-hub-ring cl-hub-ring-2" />
           <circle cx={HUB.x} cy={HUB.y} r="74" className="cl-hub-core" />
           <image href="/assets/logo/Cosign-Symbol-blue.png" x={HUB.x - 22} y={HUB.y - 44} width="44" height="44" />
-          <text x={HUB.x} y={HUB.y + 26} textAnchor="middle" className="cl-hub-name">Cosign</text>
+          <text x={HUB.x} y={HUB.y + 26} textAnchor="middle" className="cl-hub-name">cosign</text>
           <text x={HUB.x} y={HUB.y + 46} textAnchor="middle" className="cl-hub-line">three checks</text>
         </g>
 
@@ -102,6 +102,152 @@ function EcosystemMap() {
     </div>
   );
 }
+
+/* Ticket sellers and shop platforms, shuffled. A mark shows its name next to it; a wordmark is its own name. */
+const PLATFORMS: { name: string; logo: string; wordmark?: boolean }[] = [
+  { name: 'Ticketmaster', logo: 'ticketmaster', wordmark: true },
+  { name: 'Shopify', logo: 'shopify' },
+  { name: 'Eventim', logo: 'eventim', wordmark: true },
+  { name: 'WooCommerce', logo: 'woocommerce', wordmark: true },
+  { name: 'StubHub', logo: 'stubhub', wordmark: true },
+  { name: 'Magento', logo: 'magento' },
+  { name: 'TicketOne', logo: 'ticketone', wordmark: true },
+  { name: 'BigCommerce', logo: 'bigcommerce' },
+  { name: 'SeatGeek', logo: 'seatgeek' },
+  { name: 'Wix', logo: 'wix', wordmark: true },
+  { name: 'DICE', logo: 'dice', wordmark: true },
+  { name: 'Salesforce', logo: 'salesforce' },
+  { name: 'Eventbrite', logo: 'eventbrite', wordmark: true },
+  { name: 'PrestaShop', logo: 'prestashop' },
+  { name: 'AXS', logo: 'axs', wordmark: true },
+  { name: 'Squarespace', logo: 'squarespace' },
+  { name: 'viagogo', logo: 'viagogo', wordmark: true },
+  { name: 'Shopware', logo: 'shopware' },
+  { name: 'Vivid Seats', logo: 'vividseats', wordmark: true },
+  { name: 'Webflow', logo: 'webflow' },
+];
+
+const RING = { cx: 500, cy: 310, rx: 438, ry: 254, hub: 70, tileW: 118, tileH: 44 };
+
+function ringPoint(i: number) {
+  const a = ((-90 + (360 / PLATFORMS.length) * i) * Math.PI) / 180;
+  return { x: RING.cx + RING.rx * Math.cos(a), y: RING.cy + RING.ry * Math.sin(a) };
+}
+
+/** A line from the tile's edge to the hub's edge, tile first, so the flow runs into Cosign. */
+function spoke(i: number) {
+  const p = ringPoint(i);
+  const dx = RING.cx - p.x;
+  const dy = RING.cy - p.y;
+  const len = Math.hypot(dx, dy);
+  const ux = dx / len;
+  const uy = dy / len;
+  const t = Math.min(RING.tileW / 2 / Math.max(Math.abs(ux), 1e-6), RING.tileH / 2 / Math.max(Math.abs(uy), 1e-6)) + 4;
+  const x1 = p.x + ux * t;
+  const y1 = p.y + uy * t;
+  const x2 = RING.cx - ux * (RING.hub + 6);
+  const y2 = RING.cy - uy * (RING.hub + 6);
+  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+}
+
+function PlatformRing() {
+  const { tileW: w, tileH: h } = RING;
+  // Measure each name once it renders, so the icon and the name sit centred in their tile.
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [textW, setTextW] = useState<Record<string, number>>({});
+  useLayoutEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const measure = () => {
+      const next: Record<string, number> = {};
+      el.querySelectorAll<SVGTextElement>('.cl-ring-name').forEach((t) => {
+        next[t.dataset.logo ?? ''] = t.getComputedTextLength();
+      });
+      setTextW(next);
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+  }, []);
+  return (
+    <svg ref={svgRef} className="cl-ring-svg" viewBox="0 0 1000 620" role="img" aria-labelledby="ring-desc">
+      <desc id="ring-desc">
+        Twenty ticket sellers and shop platforms around Cosign, each expected to connect to it. None of them is connected
+        yet.
+      </desc>
+      {PLATFORMS.map((p, i) => (
+        <g key={p.logo} className="cl-spoke" style={{ animationDelay: `${i * 45}ms` }}>
+          <path d={spoke(i)} className="cl-spoke-base" />
+          <path d={spoke(i)} className="cl-spoke-flow" />
+          <circle r="3.5" className="cl-spoke-packet" style={{ offsetPath: `path('${spoke(i)}')`, animationDelay: `${700 + ((i * 7) % 20) * 190}ms` }} />
+        </g>
+      ))}
+      <g className="cl-hub">
+        <circle cx={RING.cx} cy={RING.cy} r={RING.hub} className="cl-hub-ring cl-hub-ring-1" />
+        <circle cx={RING.cx} cy={RING.cy} r={RING.hub} className="cl-hub-ring cl-hub-ring-2" />
+        <circle cx={RING.cx} cy={RING.cy} r={RING.hub} className="cl-hub-core" />
+        <image href="/assets/logo/Cosign-Symbol-blue.png" x={RING.cx - 20} y={RING.cy - 38} width="40" height="40" />
+        <text x={RING.cx} y={RING.cy + 26} textAnchor="middle" className="cl-hub-name">cosign</text>
+      </g>
+      {PLATFORMS.map((p, i) => {
+        const pt = ringPoint(i);
+        const x = pt.x - w / 2;
+        const y = pt.y - h / 2;
+        return (
+          <g key={p.logo} className="cl-ring-node" style={{ animationDelay: `${120 + i * 45}ms` }}>
+            <title>{p.name}</title>
+            <rect x={x} y={y} width={w} height={h} rx="12" className="cl-ring-tile" />
+            {p.wordmark ? (
+              <image href={`/assets/platforms/${p.logo}.svg`} x={x + 14} y={y + 10} width={w - 28} height={h - 20} className="cl-ring-logo" />
+            ) : (
+              (() => {
+                const tw = textW[p.logo] ?? 70;
+                const left = pt.x - (20 + 7 + tw) / 2;
+                return (
+                  <>
+                    <image href={`/assets/platforms/${p.logo}.svg`} x={left} y={y + 12} width="20" height="20" className="cl-ring-logo" />
+                    <text x={left + 27} y={pt.y + 4.5} data-logo={p.logo} className="cl-ring-name">{p.name}</text>
+                  </>
+                );
+              })()
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function Platforms() {
+  const [on, setOn] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const start = useCallback(() => setOn(true), []);
+  useFirstView(ref, start);
+
+  return (
+    <div ref={ref} className={`cl-platforms ${on ? 'is-on' : ''}`}>
+      <div className="cl-platforms-head">
+        <h3 className="cl-h3">Expected to work with the ticket sellers and shops fans already use</h3>
+        <p className="cl-p">
+          Any ticket seller or shop platform that can add a sign-in provider and make one server call before payment
+          can add Cosign. None of these integrations is built yet.
+        </p>
+      </div>
+      <PlatformRing />
+      <ul className="cl-platform-grid">
+        {PLATFORMS.map((p, i) => (
+          <li key={p.name} className="cl-platform" style={{ animationDelay: `${i * 60}ms` }}>
+            <img src={`/assets/platforms/${p.logo}.svg`} alt="" className="cl-platform-logo" />
+            <span className="cl-platform-name">{p.name}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="cl-platforms-note">
+        Cosign is not affiliated with or endorsed by these companies. Names and logos belong to their owners.
+      </p>
+    </div>
+  );
+}
+
 
 const STACK: { area: string; items: string[] }[] = [
   { area: 'App', items: ['React 19 and TypeScript', 'Vite 8', 'Tailwind CSS 4'] },
@@ -147,6 +293,7 @@ export function Ecosystem() {
             question before any card is charged: is this a real person within their limit?
           </p>
           <EcosystemMap />
+          <Platforms />
         </div>
       </section>
 
