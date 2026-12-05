@@ -1,0 +1,140 @@
+import { useEffect, useState } from 'react';
+import type { Bill, EventRecord, Organiser as OrganiserRecord } from '../../shared/types';
+import { Big, Failure, Panel, primaryButton, secondaryButton } from '../components/Shell';
+import { SimulatedBadge } from '../components/SimulatedBadge';
+import { api } from '../lib/api';
+import { errorText, type ScalperSummary } from '../steps/scene';
+
+type State = { organiser: OrganiserRecord; event: EventRecord; bill: Bill | null; scalper: ScalperSummary | null };
+
+const euro = (cents: number) => `€${(cents / 100).toFixed(2)}`;
+const brandName = (brand: string) => (brand === 'visa' ? 'Visa' : brand.charAt(0).toUpperCase() + brand.slice(1));
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+/** "2 fair tickets at €0.60 each, €1.20 in total." One line per face value when they differ. */
+function billSentence(bill: Bill): string {
+  if (bill.tickets === 0) return 'No fair tickets were sold, so nothing is due.';
+  const parts = bill.lines.map((l, i) => `${i === 0 ? plural(l.tickets, 'fair ticket', 'fair tickets') : l.tickets} at ${euro(l.feeCents)}${bill.lines.length === 1 ? ' each' : ''}`);
+  const lines = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
+  return `${lines}, ${euro(bill.totalCents)} in total.`;
+}
+
+function blockedSentence(n: number): string {
+  if (n === 0) return 'No attempts were blocked.';
+  return `${plural(n, 'attempt was', 'attempts were')} blocked and not billed.`;
+}
+
+function chargeSentence(bill: Bill): string {
+  if (bill.status === 'nothing_due') return 'Nothing was charged.';
+  if (bill.status === 'not_charged_yet') return 'The card has not been charged yet. Close the derby again to retry.';
+  return bill.card ? `Charged to the ${brandName(bill.card.brand)} ending ${bill.card.last4}.` : 'Charged to the saved card.';
+}
+
+/** The organiser: registers with a test card, then closes the derby and is billed once for the fair tickets. */
+export function Organiser({ go }: { go: (path: string) => void }) {
+  const [state, setState] = useState<State | null>(null);
+  const [replayed, setReplayed] = useState(false);
+  const [name, setName] = useState('Derby Events Milano');
+  const [busy, setBusy] = useState<'register' | 'close' | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+
+  useEffect(() => {
+    api<State>('/api/organiser').then((r) => { setState(r.data); setName(r.data.organiser.name); }, (e: unknown) => setFailure(errorText(e)));
+  }, []);
+
+  const post = (action: 'register' | 'close') => {
+    setBusy(action);
+    setFailure(null);
+    api<State>('/api/organiser', { method: 'POST', body: JSON.stringify({ action, name }) })
+      .then((r) => { setState(r.data); setReplayed(r.replayed); }, (e: unknown) => setFailure(errorText(e)))
+      .finally(() => setBusy(null));
+  };
+
+  const card = state?.organiser.card;
+  const bill = state?.bill ?? null;
+  const scalper = state?.scalper;
+  const stopped = scalper?.off !== undefined && scalper.on !== undefined ? scalper.off - scalper.on : null;
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-6 px-5 py-4 sm:px-10">
+          <a href="/" onClick={(e) => { e.preventDefault(); go('/'); }} className="shrink-0" aria-label="Cosign home">
+            <img src="/assets/logo/cosign-wordmark-blue.png" alt="cosign" className="h-7 w-auto sm:h-8" />
+          </a>
+          <button type="button" data-testid="organiser-back" onClick={() => go('/result')} className="rounded-lg border border-slate-300 bg-white px-4 py-1.5 text-base font-medium text-slate-700 hover:bg-slate-50">
+            Back to the result
+          </button>
+        </div>
+      </header>
+      <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-5 px-5 pt-6 pb-10 sm:px-10 sm:pt-8">
+        <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:justify-between sm:gap-8">
+          <div className="flex max-w-[980px] flex-col gap-3">
+            <h1 className="text-[26px] leading-[1.25] font-medium tracking-tight text-slate-900 sm:text-[36px] sm:leading-[1.2]">The organiser pays Cosign a small fee for each fair ticket.</h1>
+            <p className="text-lg text-slate-600 sm:text-xl">Fans and shops pay nothing. The fee is €0.30 a ticket, or 1% of the face value when that is more.</p>
+          </div>
+          {replayed && <div className="shrink-0 sm:pt-2"><SimulatedBadge kind="replayed" /></div>}
+        </div>
+
+        <Panel title="Register as the organiser" testId="organiser-register-panel">
+          {card ? (
+            <p data-testid="organiser-card" className="text-xl text-slate-900 sm:text-2xl">
+              {state?.organiser.name} is registered. Card saved, ending {card.last4}. Nothing was charged.
+            </p>
+          ) : (
+            <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); post('register'); }}>
+              <label className="flex max-w-[480px] flex-col gap-2">
+                <span className="text-base text-slate-600">Organiser's name</span>
+                <input
+                  data-testid="organiser-name"
+                  value={name}
+                  maxLength={80}
+                  onChange={(e) => setName(e.target.value)}
+                  className="rounded-lg border border-slate-300 bg-white px-4 py-3 text-lg text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                />
+              </label>
+              <p className="text-base text-slate-500">The card is Stripe's test Visa, so there is nothing to type and no real money moves.</p>
+              <button type="submit" data-testid="organiser-register" disabled={!state || busy !== null || !name.trim()} className={primaryButton}>
+                {busy === 'register' ? 'Saving the card…' : 'Register and save a test card'}
+              </button>
+            </form>
+          )}
+        </Panel>
+
+        <Panel title="The bill for the derby" testId="organiser-bill-panel">
+          {bill ? (
+            <div className="flex flex-col gap-4">
+              <Big testId="bill-total" size={64}>{euro(bill.totalCents)}</Big>
+              <p data-testid="bill-line" className="max-w-[900px] text-xl leading-snug text-slate-900 sm:text-2xl">
+                {billSentence(bill)} {blockedSentence(bill.blocked)} {chargeSentence(bill)}
+              </p>
+              <p className="text-base text-slate-500">
+                The bill covers {when(bill.period.from)} to {when(bill.period.to)}. It holds counts and amounts only, never who bought a ticket. Closing the derby again shows the same bill and charges nothing more.
+              </p>
+            </div>
+          ) : (
+            <p className="text-lg text-slate-600">{card ? 'When the derby is over, one bill covers every fair ticket sold through Cosign at both shops.' : 'Register first, so the bill has a card to charge.'}</p>
+          )}
+          {stopped !== null && (
+            <div data-testid="bill-simulated" className="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+              <SimulatedBadge kind="simulated" />
+              <span className="text-base text-slate-600">In the scalper's simulated run, Cosign stopped {stopped} of {scalper?.off} tickets. They are not on the bill.</span>
+            </div>
+          )}
+        </Panel>
+
+        {failure && <Failure message={failure} />}
+        {!bill || bill.status === 'not_charged_yet' ? (
+          <button type="button" data-testid="organiser-close" disabled={!card || busy !== null} onClick={() => post('close')} className={primaryButton}>
+            {busy === 'close' ? 'Billing…' : 'Close the derby and bill'}
+          </button>
+        ) : (
+          <button type="button" data-testid="organiser-close-again" disabled={busy !== null} onClick={() => post('close')} className={`self-start ${secondaryButton}`}>
+            Close the derby again
+          </button>
+        )}
+      </main>
+    </div>
+  );
+}

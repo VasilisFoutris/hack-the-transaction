@@ -62,8 +62,9 @@ async function run(req: PurchaseRequest, deps: CheckoutDeps): Promise<Run> {
   let seed = false;
   const mandateId = req.actor === 'agent' && typeof req.signed?.mandate?.mandateId === 'string' ? req.signed.mandate.mandateId : undefined;
 
-  const finish = async (outcome: Outcome, reason: Reason, ps: string, used: number, extra: Partial<Decision> = {}): Promise<Run> => {
-    const event: AuditEvent = { at, pseudonym: ps, merchant: req.merchant, event: req.event, actor: req.actor, ...(mandateId ? { mandateId } : {}), outcome, reason, kind: 'purchase' };
+  const finish = async (outcome: Outcome, reason: Reason, ps: string, used: number, extra: Partial<Decision> = {}, sold?: Pick<AuditEvent, 'qty' | 'faceCents' | 'ticketIds'>): Promise<Run> => {
+    // A sale that produced tickets records how many and at what face value, so a bill can be rebuilt from the log (AC9.6).
+    const event: AuditEvent = { at, pseudonym: ps, merchant: req.merchant, event: req.event, actor: req.actor, ...(mandateId ? { mandateId } : {}), outcome, reason, kind: 'purchase', ...(sold ?? {}) };
     await appendAudit(store, event);
     return { outcome, reason, pseudonym: ps, used, cap: CAP_PER_EVENT, ...extra, replayed, seed };
   };
@@ -142,7 +143,7 @@ async function run(req: PurchaseRequest, deps: CheckoutDeps): Promise<Run> {
   for (const t of tickets) await store.set(`ticket/${t.ticketId}`, t);
 
   // 9. The audit event.
-  return finish('allowed', 'ok', ps, nowUsed, { paymentId: charge.data.paymentId, ticketId: tickets[0].ticketId });
+  return finish('allowed', 'ok', ps, nowUsed, { paymentId: charge.data.paymentId, ticketId: tickets[0].ticketId }, { qty: tickets.length, faceCents: req.priceCents, ticketIds: tickets.map((t) => t.ticketId) });
 }
 
 /** The decision for one purchase. See run for the order of the checks. */

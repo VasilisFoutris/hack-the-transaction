@@ -159,8 +159,10 @@ describe('decide', () => {
       ['person', 'refused', 'cap_full'],
     ]);
     const ps = pseudonym(maria.key, DEMO.merchant, DEMO.event, secrets.pseudonym);
-    expect(items[0]).toEqual<AuditEvent>({ at: now.toISOString(), pseudonym: ps, merchant: DEMO.merchant, event: DEMO.event, actor: 'person', outcome: 'allowed', reason: 'ok', kind: 'purchase' });
+    expect(items[0]).toEqual<AuditEvent>({ at: now.toISOString(), pseudonym: ps, merchant: DEMO.merchant, event: DEMO.event, actor: 'person', outcome: 'allowed', reason: 'ok', kind: 'purchase', qty: 1, faceCents: 6000, ticketIds: [expect.stringMatching(/^tkt_/)] });
+    // Only a sale carries the counts a bill is rebuilt from (AC9.6).
     expect(items[1].pseudonym).toBe('');
+    expect(items.slice(1).every((e) => e.outcome === 'allowed' || e.qty === undefined)).toBe(true);
     expect(items[3].mandateId).toBe('m_1');
     const raw = JSON.stringify(items);
     expect(raw).not.toContain(maria.key);

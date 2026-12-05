@@ -81,3 +81,55 @@ export async function chargeTicket(input: { cardToken: string; amountCents: numb
   });
   return { paymentId: intent.id, status: intent.status, fingerprint: method.fingerprint };
 }
+
+/** The Stripe calls for the organiser's saved card. A separate shape so the ticket fakes need not grow. */
+type SetupIntentAnswer = { id: string; status: string; payment_method: string | { id: string; card?: { brand?: string; last4?: string } | null } | null };
+export type BillingClient = {
+  customers: { create(params: Record<string, unknown>): Promise<{ id: string }> };
+  setupIntents: { create(params: Record<string, unknown>): Promise<SetupIntentAnswer> };
+  paymentIntents: { create(params: Record<string, unknown>, options?: { idempotencyKey?: string }): Promise<Payment> };
+};
+export type SavedCardAnswer = { customerId: string; paymentMethodId: string; brand: string; last4: string };
+
+const billingClient = (deps: PayDeps) => client(deps) as unknown as BillingClient;
+
+/**
+ * Registers an organiser with Stripe: a test customer, and Stripe's test Visa saved on it for later
+ * off-session use through a confirmed SetupIntent. Nothing is charged.
+ */
+export async function saveCard(input: { name: string }, deps: PayDeps): Promise<SavedCardAnswer> {
+  const stripe = billingClient(deps);
+  const customer = await stripe.customers.create({ name: input.name, description: 'Cosign organiser (demo)' });
+  const setup = await stripe.setupIntents.create({
+    customer: customer.id,
+    payment_method: 'pm_card_visa',
+    usage: 'off_session',
+    confirm: true,
+    automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
+    expand: ['payment_method'],
+  });
+  if (setup.status !== 'succeeded') throw new Error(`card setup ${setup.status}`);
+  const pm = setup.payment_method;
+  if (!pm || typeof pm === 'string') throw new Error('Stripe gave no saved card');
+  return { customerId: customer.id, paymentMethodId: pm.id, brand: pm.card?.brand ?? 'card', last4: pm.card?.last4 ?? '' };
+}
+
+/** Charges the saved card with the organiser not present. The idempotency key makes a retry the same charge. */
+export async function chargeSavedCard(
+  input: { customerId: string; paymentMethodId: string; amountCents: number; description: string; idempotencyKey: string },
+  deps: PayDeps,
+): Promise<{ paymentId: string; status: string }> {
+  const intent = await billingClient(deps).paymentIntents.create(
+    {
+      amount: input.amountCents,
+      currency: 'eur',
+      customer: input.customerId,
+      payment_method: input.paymentMethodId,
+      description: input.description,
+      off_session: true,
+      confirm: true,
+    },
+    { idempotencyKey: input.idempotencyKey },
+  );
+  return { paymentId: intent.id, status: intent.status };
+}

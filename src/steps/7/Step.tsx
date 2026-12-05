@@ -75,6 +75,14 @@ export function Step7() {
       <button type="button" data-testid="audit-run" className={`self-start ${secondaryButton}`} disabled={scene.phase !== 'ready'} onClick={load}>
         Reload the audit log
       </button>
+      <a
+        href="/organiser"
+        data-testid="result-organiser"
+        onClick={(e) => { e.preventDefault(); window.history.pushState(null, '', '/organiser'); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); }}
+        className="self-start text-lg text-slate-700 underline underline-offset-4 hover:text-slate-900"
+      >
+        See the organiser's bill
+      </a>
     </StepFrame>
   );
 }
