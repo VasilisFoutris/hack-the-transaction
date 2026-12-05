@@ -10,6 +10,8 @@
   <a href="https://cosign-demo.netlify.app">Live demo</a> &nbsp;|&nbsp;
   <a href="#the-demo-in-seven-steps">Seven steps</a> &nbsp;|&nbsp;
   <a href="#how-verification-works">How verification works</a> &nbsp;|&nbsp;
+  <a href="#for-shops-the-fair-share-api">For shops</a> &nbsp;|&nbsp;
+  <a href="#how-cosign-makes-money">Business model</a> &nbsp;|&nbsp;
   <a href="#for-reviewers-and-ai-agents">For reviewers</a>
 </p>
 
@@ -115,6 +117,44 @@ The landing page at `/` tells the same story in a minute. A section of 68 seats 
 
 Shops can also offer **Sign in with Cosign**, an OpenID Connect provider that gives each shop a different subject for the same person.
 
+## For shops: the fair-share API
+
+A shop's server calls Cosign before and after it charges the card. The shop keeps its own payment provider. Every call carries the shop's client ID and secret. Every answer is allowed, ask or refused with a reason, never the person's name, count or cap.
+
+```mermaid
+sequenceDiagram
+    participant Shop as Shop server
+    participant Cosign
+    participant PSP as Shop's payment provider
+
+    Shop->>Cosign: reserve 1 ticket at €60 with an ID token or a signed mandate
+    Cosign-->>Shop: allowed, the ticket is held for 10 minutes
+    Shop->>PSP: charge the card
+    alt the payment goes through
+        Shop->>Cosign: confirm
+        Cosign-->>Shop: confirmed, one audit event with quantity and face value
+    else the payment fails
+        Shop->>Cosign: release
+        Cosign-->>Shop: released, the ticket goes back to the cap
+    end
+```
+
+Two shops that reserve for the same person at the same moment cannot both pass the cap. Holds live in one record per person and event, written only if nobody else wrote in between. The person-facing checkout counts those holds too. The calls, with an example of each, are in [`docs/hack/fair-share-api.md`](docs/hack/fair-share-api.md).
+
+## How Cosign makes money
+
+The event organiser pays a small fee for every ticket sold through a Cosign check. Fans and shops pay nothing.
+
+```mermaid
+flowchart LR
+    A[Every checkout decision<br/>in the audit log] --> B{A completed sale?}
+    B -- yes --> C[Billed<br/>€0.30 a ticket or 1% of face value,<br/>whichever is more]
+    B -- "no: refused, asked or transferred" --> D[Never billed<br/>shown as attempts blocked]
+    C --> E[One bill after the event<br/>charged once to the organiser's saved card]
+```
+
+A €60 ticket costs the organiser €0.60. The demo page `/organiser`, linked from step 7, registers a demo organiser with a Stripe test card, closes the derby and shows the bill. Closing it again shows the same bill and charges nothing more.
+
 ## Architecture
 
 ```mermaid
@@ -142,6 +182,8 @@ flowchart LR
     A -- buy_ticket --> C
     A -. tool loop .- CL
     S1 & S2 -- ID token --> O
+    S1 & S2 -- reserve and confirm --> FS[Fair-share API<br/>server/fairshare]
+    FS --> K
     S1 & S2 -- check before charge --> C
     C --> K
     C -- charge after Allowed --> ST
@@ -158,7 +200,7 @@ flowchart LR
 | Sign in with Cosign | OpenID Connect with PKCE, ES256 ID tokens signed with jose, pairwise subjects | Shops log people in without being able to match them across shops |
 | Payments | Stripe test mode with card fingerprints across Passes | The charge comes after the checks, and one card behind many Passes stands out |
 | Agent | Claude with one tool, `buy_ticket`, and recorded answers offline | The agent goes through the same checkout as a person |
-| Quality | Vitest unit tests, browser flows for every step, copy checked on every screen | The demo runs the same way every time |
+| Quality | 155 Vitest tests, browser flows for every step, copy checked on every screen | The demo runs the same way every time |
 
 ## Privacy and security by design
 
@@ -184,6 +226,8 @@ Start here to check the claims above. Each one maps to code and a test.
 | A transfer moves at face value and counts for the receiver | `server/checkout/transfer.ts` | `server/checkout/transfer.test.ts` |
 | Sign in with Cosign issues a subject per shop and requires PKCE | `server/identity/oidc.ts`, `netlify/functions/oidc.ts` | `server/identity/oidc.test.ts` |
 | The scalper simulation ends at 2 tickets | `server/scalper/run.ts` | `server/scalper/run.test.ts` |
+| Two shops reserving at once cannot both pass the cap, and the person checkout counts their holds | `server/fairshare/fairshare.ts`, `server/store.ts` | `server/fairshare/fairshare.test.ts` |
+| Only completed sales are billed and closing twice charges once | `server/billing/fee.ts`, `server/billing/close.ts` | `server/billing/billing.test.ts` |
 | A failed external call replays a recording and says so | `server/fallback.ts` | `server/fallback.test.ts` |
 
 ### Repository map
@@ -195,6 +239,9 @@ Start here to check the claims above. Each one maps to code and a test.
 | `src/signin/` | The consent screen of Sign in with Cosign |
 | `server/identity/` | Bank check, Human Pass and the OpenID Connect provider |
 | `server/checkout/` | The decision, caps, holds, mandates, risk, codes per shop, audit log and transfers |
+| `server/fairshare/` | The shop API with holds, confirm, release and approvals |
+| `server/billing/` | The fee rule, organiser registration and the billing run |
+| `src/organiser/` | The organiser's page with the bill |
 | `server/agent/` | The Claude tool loop and its one tool |
 | `server/scalper/` | The simulated scalper run |
 | `server/pay.ts` | Stripe test mode payments and card fingerprints |
@@ -214,6 +261,9 @@ Start here to check the claims above. Each one maps to code and a test.
 | `POST /api/scalper` | Run the scalper simulation |
 | `GET /api/audit` | The audit log, with codes instead of names |
 | `/oidc/*` | Sign in with Cosign discovery, keys, authorize and token |
+| `POST /api/fair-share/reserve`, `/confirm`, `/release` | The shop API, a hold before the charge and a confirm or release after it |
+| `GET /api/fair-share/approval/:id` | The state of a purchase the person has to approve |
+| `GET /api/organiser`, `POST /api/organiser` | Register the organiser, close the event and read the bill |
 | `POST /api/reset` | Reset the demo scene |
 
 ## Run it
