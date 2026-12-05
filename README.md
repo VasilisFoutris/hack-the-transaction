@@ -111,7 +111,7 @@ Every step is its own page and sets up the state it needs, so any step runs on i
 | 6 | `/transfer` | Maria gives Luca a ticket at face value and it counts against his cap |
 | 7 | `/result` | The scalper ends with 2 tickets instead of 68 and every decision is in the audit log |
 
-The landing page at `/` tells the same story in a minute. A section of 68 seats empties as the scalper buys, then fills again with fans once Cosign is on. A live checkout runs the three checks for four buyers, Maria's phone asks her to approve a seat over her limit, and a ring shows the ticket sellers and shop platforms Cosign is built to plug into. Those integrations are expected, not built, and the page says so.
+The landing page at `/` tells the same story in a minute. A section of 68 seats empties as the scalper buys, then fills again with fans once Cosign is on. A live checkout runs the three checks for four buyers. Maria's phone asks her to approve a seat over her limit. A ring shows the ticket sellers and shop platforms Cosign is built to plug into. Those integrations are planned rather than built, as the page says.
 
 Shops can also offer **Sign in with Cosign**, an OpenID Connect provider that gives each shop a different subject for the same person.
 
