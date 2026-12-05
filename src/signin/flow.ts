@@ -50,7 +50,7 @@ export async function finishSignIn(clientId: string, params: URLSearchParams): P
   const pending = read<Pending>(pendingKey(clientId));
   write(pendingKey(clientId), null);
   if (params.get('error')) throw new Error('You did not sign in. The shop got nothing.');
-  if (!pending || params.get('state') !== pending.state) throw new Error('This sign in was not started here. Start it again from step 2.');
+  if (!pending || params.get('state') !== pending.state) throw new Error('You did not start signing in from this page. Start again from step 2.');
   const res = await fetch('/api/shop/callback', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

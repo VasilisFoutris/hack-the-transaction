@@ -35,8 +35,8 @@ export function Consent() {
   if (!client || !redirectOk) {
     return (
       <Plain brand={<CosignBrand />}>
-        <h1 className="text-[26px] leading-[1.25] font-semibold tracking-tight text-slate-900 sm:text-[36px]">This shop is not known to Cosign</h1>
-        <p className="text-xl text-slate-600">Cosign sends sign ins only to shops it knows. Nothing was shared.</p>
+        <h1 className="text-[26px] leading-[1.25] font-semibold tracking-tight text-slate-900 sm:text-[36px]">Cosign does not know this shop</h1>
+        <p className="text-xl text-slate-600">Cosign signs you in only to shops it knows. Nothing was shared.</p>
       </Plain>
     );
   }
@@ -81,7 +81,7 @@ export function Consent() {
         </ul>
         <p className="mt-4 text-xl font-semibold text-slate-900">No name. No document number.</p>
       </section>
-      {!wallet && <Failure message="There is no Human Pass on this browser. Get one in step 2 first." />}
+      {!wallet && <Failure message="There is no Human Pass in this browser. Get one in step 2 first." />}
       {phase.at === 'failed' && <Failure message={phase.message} />}
       <div className="flex flex-wrap items-center gap-4">
         <button type="button" data-testid="consent-approve" className={cosignButton} disabled={!wallet || phase.at === 'signing'} onClick={approve}>

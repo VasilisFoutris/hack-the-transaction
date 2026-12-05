@@ -29,11 +29,11 @@ export function Step5() {
       <Panel title="34 accounts, one identity document, so one person">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
           <Stat label="accounts, each enrolling again"><Big>34</Big></Stat>
-          <Stat label="tickets bought, the cap of one person"><Big testId="scalper-tickets">{shown}</Big></Stat>
+          <Stat label="tickets bought, one person's cap"><Big testId="scalper-tickets">{shown}</Big></Stat>
           <Stat label="without Cosign, from step 1"><Big tone="muted">68</Big></Stat>
         </div>
         <p className="mt-5 text-lg text-slate-600 sm:text-xl">
-          {counted ? 'Every new account revokes the last Pass of the same person. The cap stays with the person, so accounts 2 to 34 buy nothing.' : 'Each account enrols with the same document and tries 2 tickets.'}
+          {counted ? 'Every new account revokes the same person\'s previous Pass. The cap stays with the person, so accounts 2 to 34 buy nothing.' : 'Each account enrols with the same document and tries to buy 2 tickets.'}
         </p>
       </Panel>
       <Panel title="Ten Passes from bought documents, all paying with one card" aside={done ? <Chip tone="alert" testId="card-flag">Flagged</Chip> : null}>

@@ -18,10 +18,10 @@ export function MandateView({ maxPriceCents, signed, valid, holding }: { maxPric
       <div data-testid="signature" className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-2 border-t border-slate-100 pt-4 text-lg text-slate-700 sm:text-xl">
         {signed ? (
           <>
-            <span>Signed with her <strong className="font-semibold text-slate-900">passkey</strong>.</span>
+            <span>Signed with her <strong className="font-semibold text-slate-900">{signed.kind === 'software' ? 'software key' : 'passkey'}</strong>.</span>
             {valid !== null && <span className={valid ? '' : 'font-semibold text-rose-700'}>{valid ? 'Signature checked.' : 'Signature not valid.'}</span>}
             {valid && holding !== undefined && <span className={holding ? 'font-semibold text-slate-900' : 'font-semibold text-rose-700'}>{holding ? '1 ticket held from her cap' : 'No room left in her cap'}</span>}
-            {signed.kind === 'software' && <span className="flex items-center gap-2 text-base text-slate-500"><SimulatedBadge kind="simulated" />No passkey in this browser, so a software key signed.</span>}
+            {signed.kind === 'software' && <span className="flex items-center gap-2 text-base text-slate-500"><SimulatedBadge kind="simulated" />No passkey in this browser.</span>}
           </>
         ) : (
           <span className="text-slate-400">Not signed yet</span>

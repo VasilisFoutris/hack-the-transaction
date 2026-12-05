@@ -27,10 +27,10 @@ export function Step7() {
 
   return (
     <StepFrame step={STEPS[6]} badge={scene.phase === 'ready' ? <AnswerBadge replayed={scene.replayed} seed={scene.seed} /> : null}>
-      <Panel title="The derby, start to finish">
+      <Panel title="The derby, from start to finish">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
           <Stat label="scalper tickets, without and with Cosign">
-            <Big testId="result-scalper" size={64}>{scalper?.off !== undefined && scalper.on !== undefined ? `${scalper.off} → ${scalper.on}` : '…'}</Big>
+            <Big testId="result-scalper" size={64}>{scalper?.off !== undefined && scalper.on !== undefined ? `${scalper.off} to ${scalper.on}` : '…'}</Big>
           </Stat>
           <Stat label="bought by Maria and her agent, one cap">
             <Big testId="result-maria" size={64} tone="accent">{story?.mariaBought !== undefined ? `${story.mariaBought} of ${story.maria?.cap ?? 2}` : '…'}</Big>
@@ -68,7 +68,7 @@ export function Step7() {
           </tbody>
         </table>
         </div>
-        <p className="mt-4 text-base text-slate-500">The scalper runs in steps 1 and 5 are simulations with their own accounts, so only their totals appear here.</p>
+        <p className="mt-4 text-base text-slate-500">The scalper's runs in steps 1 and 5 are simulations with their own accounts, so only their totals appear here.</p>
       </Panel>
       {scene.phase === 'failed' && <Failure message={scene.message} />}
       {audit.phase === 'failed' && <Failure message={audit.message} />}

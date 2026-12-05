@@ -45,16 +45,16 @@ const euros = (cents: number) => `€${cents % 100 === 0 ? cents / 100 : (cents 
 export function replyFor(d: Decision, priceCents: number, maxCents: number): string {
   const count = `Your cap shows ${d.used} of ${d.cap}.`;
   switch (d.reason) {
-    case 'ok': return `Done: I bought one derby ticket for ${euros(priceCents)}, inside your mandate. ${count}`;
+    case 'ok': return `Done: I bought one derby ticket for ${euros(priceCents)}, within your mandate. ${count}`;
     case 'outside_mandate': return `This ticket costs ${euros(priceCents)}, more than the ${euros(maxCents)} your mandate allows, so I asked you to approve it.`;
-    case 'cap_full': return `I did not buy: you already hold ${d.used} of ${d.cap} tickets for this match.`;
-    case 'expired': return 'I did not buy: your mandate has expired. Sign a new one and I will try again.';
-    case 'not_yet': return 'I did not buy yet: your mandate opens when the sale starts. I will buy then.';
-    case 'cancelled': return 'I did not buy: you cancelled this mandate.';
-    case 'bad_signature': return 'I did not buy: there is no mandate signed by your Pass for this purchase.';
-    case 'bad_pass': return 'I did not buy: your Human Pass did not check out.';
+    case 'cap_full': return `I did not buy it: you already hold ${d.used} of ${d.cap} tickets for this match.`;
+    case 'expired': return 'I did not buy it: your mandate has expired. Sign a new one and I will try again.';
+    case 'not_yet': return 'I have not bought it yet: your mandate opens when the sale starts. I will buy then.';
+    case 'cancelled': return 'I did not buy it: you cancelled this mandate.';
+    case 'bad_signature': return 'I did not buy it: there is no mandate signed by your Pass for this purchase.';
+    case 'bad_pass': return 'I did not buy it: your Human Pass is not valid.';
     case 'shared_card':
-    case 'shared_device': return 'I did not buy: the shop asked for an extra check on this payment first.';
+    case 'shared_device': return 'I did not buy it: the shop asked for an extra check on this payment first.';
   }
 }
 

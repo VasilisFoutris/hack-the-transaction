@@ -66,7 +66,7 @@ export function Step6() {
         </div>
         <p className="mt-6 text-lg text-slate-600 sm:text-xl">
           {decision
-            ? moved ? `${OUTCOME_WORDS.allowed}. The ticket now sits on ${FRIEND_NAME}'s Pass and counts against his cap. A price above face value is refused.` : `${OUTCOME_WORDS[decision.outcome]}: ${REASON_WORDS[decision.reason]}.`
+            ? moved ? `${OUTCOME_WORDS.allowed}. The ticket is now on ${FRIEND_NAME}'s Pass and counts against his cap. A price above face value is refused.` : `${OUTCOME_WORDS[decision.outcome]}: ${REASON_WORDS[decision.reason]}.`
             : `${FRIEND_NAME} has his own Human Pass. Caps follow whoever holds the tickets, so a ticket passed on still counts once.`}
         </p>
       </Panel>

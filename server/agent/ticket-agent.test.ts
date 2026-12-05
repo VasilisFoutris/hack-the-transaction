@@ -35,7 +35,7 @@ describe('runTicketAgent without a key (scripted)', () => {
     const { deps, maria, stripe } = await setup();
     const out = await runTicketAgent({ prompt: MARIA_PROMPT, passToken: maria.token, signed: maria.signed }, deps);
     expect(out).toMatchObject({ decision: { outcome: 'allowed', reason: 'ok', used: 1, cap: 2 }, replayed: false, seed: true });
-    expect(out.reply).toBe('Done: I bought one derby ticket for €60, inside your mandate. Your cap shows 1 of 2.');
+    expect(out.reply).toBe('Done: I bought one derby ticket for €60, within your mandate. Your cap shows 1 of 2.');
     expect(out.steps).toHaveLength(1);
     expect(out.steps[0]).toMatchObject({ tool: 'buy_ticket', input: { qty: 1, maxPriceCents: 8000 } });
     expect(stripe.intents.create).toHaveBeenCalledTimes(1);
@@ -86,7 +86,7 @@ describe('runTicketAgent with a key', () => {
 describe('replyFor', () => {
   it('has a sentence for every refusal', () => {
     const d = { pseudonym: 'ps_x', used: 2, cap: 2 };
-    expect(replyFor({ ...d, outcome: 'refused', reason: 'cap_full' }, 6000, 8000)).toBe('I did not buy: you already hold 2 of 2 tickets for this match.');
+    expect(replyFor({ ...d, outcome: 'refused', reason: 'cap_full' }, 6000, 8000)).toBe('I did not buy it: you already hold 2 of 2 tickets for this match.');
     expect(replyFor({ ...d, outcome: 'refused', reason: 'bad_signature' }, 6000, 8000)).toContain('no mandate signed');
     expect(replyFor({ ...d, outcome: 'step_up', reason: 'shared_card' }, 6000, 8000)).toContain('extra check');
   });

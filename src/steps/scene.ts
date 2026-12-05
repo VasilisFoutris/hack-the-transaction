@@ -131,7 +131,7 @@ export async function signForAgent(passToken: string, passId: string): Promise<{
   return { signed, valid: data.valid, holding: data.holding };
 }
 
-export const OUTCOME_WORDS: Record<Outcome, string> = { allowed: 'Allowed', ask: 'Approval requested', refused: 'Refused', step_up: 'Extra check asked' };
+export const OUTCOME_WORDS: Record<Outcome, string> = { allowed: 'Allowed', ask: 'Approval requested', refused: 'Refused', step_up: 'Extra check needed' };
 export const REASON_WORDS: Record<Reason, string> = {
   ok: 'Within the cap',
   bad_pass: 'Pass not valid',
@@ -139,8 +139,8 @@ export const REASON_WORDS: Record<Reason, string> = {
   expired: 'Mandate expired',
   outside_mandate: 'Outside the mandate',
   cap_full: 'Cap full',
-  shared_card: 'Card on many Passes',
-  shared_device: 'Device on many Passes',
+  shared_card: 'Card used by many Passes',
+  shared_device: 'Device used by many Passes',
   not_yet: 'Mandate not open yet',
   cancelled: 'Mandate cancelled',
 };

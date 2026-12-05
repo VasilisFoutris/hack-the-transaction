@@ -90,7 +90,7 @@ export function Step2() {
       {run.phase === 'failed' && <Failure message={run.message} />}
       {done && done.decision.outcome !== 'allowed' && <Failure message={`The checkout did not allow it. ${decisionText(done.decision)}`} />}
       {!done && <button type="button" data-testid="pass-run" className={cosignButton} disabled={scene.phase !== 'ready' || run.phase === 'running'} onClick={go}>
-        {run.phase === 'running' ? 'Checking with her bank' : `Check with my bank and buy one ticket for ${euros(DEMO.faceCents)}`}
+        {run.phase === 'running' ? 'Checking with her bank' : `Check with her bank and buy one ticket for ${euros(DEMO.faceCents)}`}
       </button>}
     </StepFrame>
   );

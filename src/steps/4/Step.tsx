@@ -81,18 +81,18 @@ export function Step4() {
         </div>
         <p className="mt-4 text-lg text-slate-600 sm:text-xl">
           {answer.phase === 'declined' ? 'Maria declined. Nothing was bought and nothing was charged.'
-            : answer.phase === 'buying' ? 'Maria approved. Buying the seat for her.'
+            : answer.phase === 'buying' ? 'Maria approved. Buying the seat.'
             : answer.phase === 'bought' ? (answer.decision.outcome === 'allowed' ? `Maria approved and bought it herself. Her cap is ${answer.decision.used} of ${answer.decision.cap}.` : `Maria approved. The checkout did not allow it. ${decisionText(answer.decision)}`)
-            : asked ? '€120 is over the €80 Maria signed for. The agent cannot buy it alone. Nothing was charged.'
+            : asked ? '€120 is over the €80 Maria signed for. The agent cannot buy it on its own. Nothing was charged.'
             : decision ? `The agent did not buy. ${decisionText(decision)}`
-            : 'The agent only buys inside what Maria signed.'}
+            : 'The agent buys only what Maria signed for.'}
         </p>
       </Panel>
       {scene.phase === 'failed' && <Failure message={scene.message} />}
       {run.phase === 'failed' && <Failure message={run.message} />}
       {answer.phase === 'failed' && <Failure message={answer.message} />}
       {run.phase !== 'done' && <button type="button" data-testid="approval-run" className={cosignButton} disabled={!maria || run.phase === 'signing' || run.phase === 'asking'} onClick={go}>
-        {run.phase === 'signing' ? 'Signing' : run.phase === 'asking' ? 'The agent is asking' : 'Sign with passkey and send her agent'}
+        {run.phase === 'signing' ? 'Signing' : run.phase === 'asking' ? 'The agent is asking' : 'Sign with her passkey and send her agent'}
       </button>}
     </StepFrame>
   );

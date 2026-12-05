@@ -2,7 +2,7 @@
 
 One person, one fair share of tickets, even when an AI agent buys for them.
 
-Cosign gives each person a Human Pass after one bank identity check. Shops see only a pseudonym, never a name. A cap per person holds across every account, every Pass and every agent the person uses. An agent can buy only inside a mandate the person signed with a passkey. Anything outside it comes back to the person for approval.
+Cosign gives each person a Human Pass after one bank identity check. Shops see only a pseudonym, never a name. A cap per person holds across every account, every Pass and every agent the person uses. An agent can buy only within a mandate the person signed with a passkey. Anything outside it comes back to the person for approval.
 
 Built for Hack The Transaction, Milan, 5 December 2026.
 
@@ -12,10 +12,10 @@ Seven steps, each with its own page:
 
 1. `/problem`: without Cosign, one scalper with 34 accounts buys 68 derby tickets.
 2. `/pass`: Maria passes the bank check once, gets one Human Pass and buys one ticket. The shop sees only a pseudonym.
-3. `/agent`: Maria signs a mandate with her passkey. Her agent buys one more ticket inside it. Her cap shows 2 of 2.
-4. `/approval`: the agent tries a €120 ticket. That is over the mandate, so Maria gets an approval request.
-5. `/scalper`: the same scalper with Cosign on. 34 accounts stop at 2 tickets. One card behind ten Passes is flagged.
-6. `/transfer`: Maria passes a ticket to a friend at face value. The friend's cap counts it.
+3. `/agent`: Maria signs a mandate with her passkey. Her agent buys one more ticket within it. Her cap shows 2 of 2.
+4. `/approval`: the agent tries a €120 ticket. That is more than her mandate allows, so Maria gets an approval request.
+5. `/scalper`: the same scalper with Cosign on. 34 accounts stop at 2 tickets. One card shared by ten Passes is flagged.
+6. `/transfer`: Maria passes a ticket to a friend at face value. It now counts against his cap.
 7. `/result`: scalper 68 to 2, Maria 2 of 2, every decision in the audit log.
 
 Each page sets up the state it needs, so any step runs on its own. The arrow keys move between steps.
