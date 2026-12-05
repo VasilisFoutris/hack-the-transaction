@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AuditEvent } from '../../../shared/types';
-import { Big, Failure, Panel, Stat, StepFrame, primaryButton } from '../../components/Shell';
+import { Big, Failure, Panel, Stat, StepFrame, secondaryButton } from '../../components/Shell';
 import { AnswerBadge } from '../../components/SimulatedBadge';
 import { api } from '../../lib/api';
 import { STEPS } from '../steps';
@@ -28,26 +28,27 @@ export function Step7() {
   return (
     <StepFrame step={STEPS[6]} badge={scene.phase === 'ready' ? <AnswerBadge replayed={scene.replayed} seed={scene.seed} /> : null}>
       <Panel title="The derby, start to finish">
-        <div className="grid grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
           <Stat label="scalper tickets, without and with Cosign">
-            <Big testId="result-scalper" size={64} tone="accent">{scalper?.off !== undefined && scalper.on !== undefined ? `${scalper.off} → ${scalper.on}` : '…'}</Big>
+            <Big testId="result-scalper" size={64}>{scalper?.off !== undefined && scalper.on !== undefined ? `${scalper.off} → ${scalper.on}` : '…'}</Big>
           </Stat>
           <Stat label="bought by Maria and her agent, one cap">
-            <Big testId="result-maria" size={64}>{story?.mariaBought !== undefined ? `${story.mariaBought} of ${story.maria?.cap ?? 2}` : '…'}</Big>
+            <Big testId="result-maria" size={64} tone="accent">{story?.mariaBought !== undefined ? `${story.mariaBought} of ${story.maria?.cap ?? 2}` : '…'}</Big>
           </Stat>
           <Stat label="decisions in the audit log">
             <Big testId="result-decisions" size={64}>{known ? items.length : '…'}</Big>
           </Stat>
         </div>
       </Panel>
-      <Panel title="Audit log: what each shop decision was, with pseudonyms and never a name">
-        <table data-testid="audit-table" className="w-full text-left text-lg">
+      <Panel title="Audit log of every checkout decision. Shops see a code, never a name.">
+        <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+        <table data-testid="audit-table" className="w-full min-w-[560px] text-left text-base sm:text-lg">
           <thead className="border-b border-slate-200 text-base text-slate-500">
             <tr>
               <th className="py-2 pr-6 font-medium">Time</th>
-              <th className="py-2 pr-6 font-medium">Pseudonym</th>
-              <th className="py-2 pr-6 font-medium">Actor</th>
-              <th className="py-2 pr-6 font-medium">Outcome</th>
+              <th className="py-2 pr-6 font-medium">Code at the shop</th>
+              <th className="py-2 pr-6 font-medium">Who</th>
+              <th className="py-2 pr-6 font-medium">Decision</th>
               <th className="py-2 font-medium">Reason</th>
             </tr>
           </thead>
@@ -55,9 +56,9 @@ export function Step7() {
             {items.map((e, i) => (
               <tr key={`${e.at}-${i}`} className="border-b border-slate-100 last:border-0">
                 <td className="py-2.5 pr-6 tabular-nums text-slate-600">{time(e.at)}</td>
-                <td className="py-2.5 pr-6 font-mono text-slate-900">{e.pseudonym || 'none'}</td>
+                <td className="py-2.5 pr-6 font-mono text-slate-900">{e.pseudonym || 'None'}</td>
                 <td className="py-2.5 pr-6">{e.kind === 'transfer' ? 'Transfer' : e.actor === 'agent' ? 'Agent' : 'Person'}</td>
-                <td className={`py-2.5 pr-6 font-semibold ${e.outcome === 'allowed' ? 'text-slate-900' : 'text-indigo-700'}`}>{OUTCOME_WORDS[e.outcome]}</td>
+                <td className={`py-2.5 pr-6 font-semibold ${e.outcome === 'allowed' ? 'text-slate-900' : e.outcome === 'refused' ? 'text-rose-700' : 'text-amber-700'}`}>{OUTCOME_WORDS[e.outcome]}</td>
                 <td className="py-2.5 text-slate-600">{REASON_WORDS[e.reason]}</td>
               </tr>
             ))}
@@ -66,11 +67,12 @@ export function Step7() {
             )}
           </tbody>
         </table>
+        </div>
         <p className="mt-4 text-base text-slate-500">The scalper runs in steps 1 and 5 are simulations with their own accounts, so only their totals appear here.</p>
       </Panel>
       {scene.phase === 'failed' && <Failure message={scene.message} />}
       {audit.phase === 'failed' && <Failure message={audit.message} />}
-      <button type="button" data-testid="audit-run" className={primaryButton} disabled={scene.phase !== 'ready'} onClick={load}>
+      <button type="button" data-testid="audit-run" className={`self-start ${secondaryButton}`} disabled={scene.phase !== 'ready'} onClick={load}>
         Reload the audit log
       </button>
     </StepFrame>

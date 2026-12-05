@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { Decision, SignedMandate } from '../../../shared/types';
 import { DEMO, SECOND_SHOP } from '../../../shared/types';
-import { Big, Failure, Panel, StepFrame, primaryButton, secondaryButton } from '../../components/Shell';
+import { Big, Failure, Panel, StepFrame, cosignButton, secondaryButton } from '../../components/Shell';
 import { AnswerBadge } from '../../components/SimulatedBadge';
 import { Chat, MandateView } from '../agent-parts';
 import { STEPS } from '../steps';
-import { MARIA_PAYS, MARIA_PROMPT, PURCHASE, errorText, post, signForAgent, useScene } from '../scene';
+import { MARIA_PAYS, MARIA_PROMPT, PURCHASE, decisionText, errorText, post, signForAgent, useScene } from '../scene';
 
 
 type AgentAnswer = { reply: string; decision?: Decision };
@@ -57,32 +57,32 @@ export function Step3() {
 
   return (
     <StepFrame step={STEPS[2]} badge={<AnswerBadge replayed={replayed} seed={seed} />}>
-      <Panel title="The mandate Maria signs for her agent">
+      <Panel title="Her mandate: the limits her agent must stay inside">
         <MandateView maxPriceCents={8000} signed={signed} valid={valid} holding={holding} />
       </Panel>
       <Panel title="Her agent at the shop">
         <Chat prompt={MARIA_PROMPT} reply={run.phase === 'done' ? run.answer.reply : run.phase === 'buying' ? 'Buying inside the mandate' : <span className="text-slate-400">Waiting for the signed mandate</span>} />
       </Panel>
-      <Panel title="Maria's cap for the derby, her own purchases and her agents together">
-        <div className="flex items-baseline gap-6">
+      <Panel title="Maria's cap for the derby. Her own tickets and her agent's count together." brand>
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
           <Big testId="cap" tone={decision?.outcome === 'allowed' ? 'accent' : 'ink'}>{`${used} of ${maria?.cap ?? 2}`}</Big>
-          <span className="text-xl text-slate-600">{decision ? (decision.outcome === 'allowed' ? 'The agent bought 1 ticket. The cap is full.' : `The checkout said ${decision.outcome}: ${decision.reason}`) : 'Maria bought 1 ticket herself in step 2.'}</span>
+          <span className="text-lg text-slate-600 sm:text-xl">{decision ? (decision.outcome === 'allowed' ? 'The agent bought 1 ticket. The cap is full.' : `The agent did not buy. ${decisionText(decision)}`) : 'Maria bought 1 ticket herself in step 2.'}</span>
         </div>
       </Panel>
       {run.phase === 'done' && decision?.outcome === 'allowed' && (
         <Panel title="Maria tries a second shop for the same match">
           {other.phase === 'done'
-            ? <p data-testid="second-shop" className="text-xl">{other.decision.outcome === 'refused' && other.decision.reason === 'cap_full'
+            ? <p data-testid="second-shop" className="text-lg sm:text-xl">{other.decision.outcome === 'refused' && other.decision.reason === 'cap_full'
               ? `Milan Store refused it. Maria already has ${other.decision.used} of ${other.decision.cap} for this match, at any shop. Milan Store sees her as ${other.decision.pseudonym}, a different code from Inter Tickets.`
-              : `Milan Store answered ${other.decision.outcome}.`}</p>
+              : `Milan Store: ${decisionText(other.decision)}`}</p>
             : <button type="button" data-testid="second-shop-run" className={secondaryButton} disabled={other.phase === 'trying'} onClick={tryOtherShop}>{other.phase === 'trying' ? 'Trying Milan Store' : 'Try one more at Milan Store'}</button>}
           {other.phase === 'failed' && <Failure message={other.message} />}
         </Panel>
       )}
       {scene.phase === 'failed' && <Failure message={scene.message} />}
       {run.phase === 'failed' && <Failure message={run.message} />}
-      {run.phase !== 'done' && <button type="button" data-testid="agent-run" className={primaryButton} disabled={!maria || run.phase === 'signing' || run.phase === 'buying'} onClick={go}>
-        {run.phase === 'signing' ? 'Signing' : run.phase === 'buying' ? 'The agent is buying' : 'Sign with passkey and send the agent'}
+      {run.phase !== 'done' && <button type="button" data-testid="agent-run" className={cosignButton} disabled={!maria || run.phase === 'signing' || run.phase === 'buying'} onClick={go}>
+        {run.phase === 'signing' ? 'Signing' : run.phase === 'buying' ? 'The agent is buying' : 'Sign with passkey and send her agent'}
       </button>}
     </StepFrame>
   );

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { Decision, Pass } from '../../../shared/types';
-import { Big, Chip, Failure, Field, Panel, StepFrame, primaryButton, secondaryButton } from '../../components/Shell';
+import { Big, Failure, Field, Panel, StepFrame, cosignButton, secondaryButton } from '../../components/Shell';
 import { AnswerBadge } from '../../components/SimulatedBadge';
 import { STEPS } from '../steps';
-import { MARIA_DOC, MARIA_PAYS, PURCHASE, errorText, euros, post, useScene } from '../scene';
+import { MARIA_DOC, MARIA_PAYS, PURCHASE, decisionText, errorText, euros, post, useScene } from '../scene';
 import { DEMO } from '../../../shared/types';
 import { saveShopView, saveWallet, startSignIn } from '../../signin/flow';
 
@@ -42,7 +42,7 @@ export function Step2() {
   return (
     <StepFrame step={STEPS[1]} badge={done ? <AnswerBadge replayed={done.replayed} seed={done.seed} /> : null}>
       <Panel title="Maria's identity document, checked once by her bank">
-        <div className="grid grid-cols-5 gap-6">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-5">
           <Field label="Name" value={MARIA_DOC.name} />
           <Field label="Country" value="Italy" />
           <Field label="Document" value="Identity card" />
@@ -51,50 +51,46 @@ export function Step2() {
         </div>
       </Panel>
 
-      <Panel title="Human Pass" aside={done ? <span className="text-lg text-slate-500">Bank check: account {done.enrolled.obp.status} at {done.enrolled.obp.bankId}{done.bank === 'live' ? '' : ` (${done.bank})`}</span> : null}>
-        <div className="flex items-center gap-10">
+      <Panel title="Her Human Pass" brand aside={done ? <span className="text-base text-slate-500 sm:text-lg">Checked by her bank</span> : null}>
+        <div className="flex flex-wrap items-center gap-x-10 gap-y-3">
           <Big testId="pass-status" tone={done ? 'accent' : 'muted'}>{done ? (done.enrolled.pass.status === 'active' ? 'Active' : 'Revoked') : 'Not issued'}</Big>
           {claims && (
-            <div className="flex flex-wrap gap-2">
-              <Chip tone="accent">Unique person</Chip>
-              <Chip tone="accent">{claims.over18 ? 'Over 18' : 'Under 18'}</Chip>
-              <Chip tone="accent">Country {claims.country}</Chip>
-            </div>
+            <p className="text-lg text-slate-700 sm:text-xl">One person, {claims.over18 ? 'over 18' : 'under 18'}, from {claims.country === 'IT' ? 'Italy' : claims.country}</p>
           )}
         </div>
       </Panel>
 
       <Panel title="What the shop sees" testId="merchant-view">
-        <div className="grid grid-cols-[1.4fr_1fr_1fr] items-end gap-8">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-[1.4fr_1fr_1fr] sm:items-end sm:gap-8">
           <div className="flex flex-col gap-2">
-            <span className="text-lg text-slate-600">Pseudonym</span>
-            <span className="font-mono text-[32px] font-semibold text-slate-900">{done ? done.decision.pseudonym : 'Not yet'}</span>
+            <span className="text-lg text-slate-600">Her code at this shop</span>
+            <span className="font-mono text-[24px] font-semibold break-all text-slate-900 sm:text-[32px]">{done ? done.decision.pseudonym : 'Not yet'}</span>
           </div>
           <div className="flex flex-col gap-2">
             <span className="text-lg text-slate-600">Name</span>
-            <span className="text-[32px] font-semibold text-slate-400">Never shared</span>
+            <span className="text-[24px] font-semibold text-slate-400 sm:text-[32px]">Never shared</span>
           </div>
           <div className="flex flex-col gap-2">
             <span className="text-lg text-slate-600">Tickets for the derby</span>
-            <span className="text-[32px] font-semibold tabular-nums text-slate-900">{done ? `${done.decision.used} of ${done.decision.cap}` : `0 of 2`}</span>
+            <span className="text-[24px] font-semibold tabular-nums text-slate-900 sm:text-[32px]">{done ? `${done.decision.used} of ${done.decision.cap}` : `0 of 2`}</span>
           </div>
         </div>
       </Panel>
 
       {done && (
-        <div className="flex items-center gap-6">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-6">
           <button type="button" data-testid="signin-cosign" className={secondaryButton} disabled={signingIn} onClick={signIn}>
             Sign in to Inter Tickets with Cosign
           </button>
-          <span className="text-lg text-slate-600">The shop gets a code for Maria at this shop and that she is a verified person. No name.</span>
+          <span className="text-lg text-slate-600">The shop learns her code and that she is a verified person. Never her name.</span>
         </div>
       )}
 
       {scene.phase === 'failed' && <Failure message={scene.message} />}
       {run.phase === 'failed' && <Failure message={run.message} />}
-      {done && done.decision.outcome !== 'allowed' && <Failure message={`The checkout said ${done.decision.outcome}: ${done.decision.reason}`} />}
-      {!done && <button type="button" data-testid="pass-run" className={primaryButton} disabled={scene.phase !== 'ready' || run.phase === 'running'} onClick={go}>
-        {run.phase === 'running' ? 'Checking at the bank' : `Check at the bank and buy one ticket for ${euros(DEMO.faceCents)}`}
+      {done && done.decision.outcome !== 'allowed' && <Failure message={`The checkout did not allow it. ${decisionText(done.decision)}`} />}
+      {!done && <button type="button" data-testid="pass-run" className={cosignButton} disabled={scene.phase !== 'ready' || run.phase === 'running'} onClick={go}>
+        {run.phase === 'running' ? 'Checking with her bank' : `Check with my bank and buy one ticket for ${euros(DEMO.faceCents)}`}
       </button>}
     </StepFrame>
   );

@@ -27,23 +27,23 @@ export function Step5() {
   return (
     <StepFrame step={STEPS[4]} badge={<SimulatedBadge kind="simulated" />}>
       <Panel title="34 accounts, one identity document, so one person">
-        <div className="grid grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
           <Stat label="accounts, each enrolling again"><Big>34</Big></Stat>
-          <Stat label="tickets bought, the cap of one person"><Big testId="scalper-tickets" tone="accent">{shown}</Big></Stat>
+          <Stat label="tickets bought, the cap of one person"><Big testId="scalper-tickets">{shown}</Big></Stat>
           <Stat label="without Cosign, from step 1"><Big tone="muted">68</Big></Stat>
         </div>
-        <p className="mt-5 text-xl text-slate-600">
+        <p className="mt-5 text-lg text-slate-600 sm:text-xl">
           {counted ? 'Every new account revokes the last Pass of the same person. The cap stays with the person, so accounts 2 to 34 buy nothing.' : 'Each account enrols with the same document and tries 2 tickets.'}
         </p>
       </Panel>
       <Panel title="Ten Passes from bought documents, all paying with one card" aside={done ? <Chip tone="alert" testId="card-flag">Flagged</Chip> : null}>
-        <div className="grid grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
           <Stat label="Passes on one card"><Big>{ring?.passes ?? 10}</Big></Stat>
           <Stat label="paid before the card was flagged"><Big tone={ring ? 'ink' : 'muted'}>{ring ? ring.bought : 0}</Big></Stat>
-          <Stat label="asked for a step-up instead"><Big tone={ring ? 'accent' : 'muted'}>{ring ? ring.flagged : 0}</Big></Stat>
+          <Stat label="sent to an extra check instead"><Big tone={ring ? 'ink' : 'muted'}>{ring ? ring.flagged : 0}</Big></Stat>
         </div>
-        <p className="mt-5 text-xl text-slate-600">
-          {done ? 'Stripe gives each card one fingerprint. From the 4th Pass on, that card asks every Pass for a step-up.' : 'Each bought identity costs a real bank check. The card gives the ring away.'}
+        <p className="mt-5 text-lg text-slate-600 sm:text-xl">
+          {done ? 'Stripe gives each card one fingerprint. From the 4th Pass on, every payment with that card needs an extra check.' : 'Each bought identity costs a real bank check. The card gives the ring away.'}
         </p>
       </Panel>
       {scene.phase === 'failed' && <Failure message={scene.message} />}
