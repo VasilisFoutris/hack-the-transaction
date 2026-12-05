@@ -163,6 +163,8 @@ type CodeRecord = { clientId: string; redirectUri: string; codeChallenge: string
 
 const codeKey = (code: string) => `oidc/code/${code}`;
 const loginKey = (mandateId: string) => `oidc/login/${mandateId}`;
+/** passId behind a pairwise sub at one shop. Never sent to a shop. */
+export const subKey = (clientId: string, sub: string) => `oidc/sub/${clientId}/${sub}`;
 const PKCE_CHALLENGE = /^[A-Za-z0-9_-]{43}$/;
 const PKCE_VERIFIER = /^[A-Za-z0-9._~-]{43,128}$/;
 const NONCE = /^[A-Za-z0-9._~-]{8,128}$/;
@@ -203,6 +205,9 @@ export async function authorize(req: AuthorizeRequest, deps: OidcDeps): Promise<
     sub: pairwiseSub(pass.personKey, client.clientId, deps.secrets.pseudonym), over18: pass.claims.over18, expiresAt: now + CODE_TTL_MS,
   };
   await deps.store.set(codeKey(code), record);
+  // The fair-share API takes this ID token as proof and must find the person behind the pairwise sub.
+  // Server side only: the sub cannot be reversed, so Cosign keeps which Pass it belongs to.
+  await deps.store.set(subKey(client.clientId, record.sub), pass.passId);
   const back = new URL(redirectUri);
   back.searchParams.set('code', code);
   if (req.state) back.searchParams.set('state', req.state);

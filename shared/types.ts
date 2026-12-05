@@ -17,7 +17,7 @@ export type Outcome = 'allowed' | 'ask' | 'refused' | 'step_up';
 export type Reason = 'ok' | 'bad_pass' | 'bad_signature' | 'expired' | 'outside_mandate' | 'cap_full' | 'shared_card' | 'shared_device' | 'not_yet' | 'cancelled';
 export type Decision = { outcome: Outcome; reason: Reason; pseudonym: string; used: number; cap: number; paymentId?: string; ticketId?: string };
 export type Ticket = { ticketId: string; event: string; holderPassId: string; faceCents: number };
-export type AuditEvent = { at: string; pseudonym: string; merchant: string; event: string; actor: Actor; mandateId?: string; outcome: Outcome; reason: Reason; kind?: 'purchase' | 'transfer' };
+export type AuditEvent = { at: string; pseudonym: string; merchant: string; event: string; actor: Actor; mandateId?: string; outcome: Outcome; reason: Reason; kind?: 'purchase' | 'transfer'; qty?: number; faceCents?: number; ticketIds?: string[] };
 export type Answer<T> = T & { replayed: boolean; seed: boolean };
 
 /** The demo event and the rules every slice shares. */
