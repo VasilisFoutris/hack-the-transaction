@@ -24,3 +24,13 @@ export const CAP_PER_EVENT = 2;
 export const SHARED_THRESHOLD = 3; // one card or device on this many Passes or more asks for a step-up
 export const DEMO = { merchant: 'inter-tickets', event: 'derby-2026-12-13', faceCents: 6000 } as const;
 export const TEST_CARDS = { maria: 'tok_mastercard', friend: 'tok_amex', scalper: 'tok_visa' } as const;
+
+/**
+ * Sign in with Cosign: the shops that may ask for an ID token. Public clients with PKCE, no secret.
+ * Redirect URIs are paths on the origin Cosign answers on (localhost in dev, the Netlify host on the site).
+ */
+export type OidcClient = { clientId: string; name: string; redirectPaths: readonly string[] };
+export const OIDC_CLIENTS: Record<string, OidcClient> = {
+  'inter-tickets': { clientId: 'inter-tickets', name: 'Inter Tickets', redirectPaths: ['/shop/inter-tickets/callback'] },
+  'milan-store': { clientId: 'milan-store', name: 'Milan Store', redirectPaths: ['/shop/milan-store/callback'] },
+};

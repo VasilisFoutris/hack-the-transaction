@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import type { Decision, Pass } from '../../../shared/types';
-import { Big, Chip, Failure, Field, Panel, StepFrame, primaryButton } from '../../components/Shell';
+import { Big, Chip, Failure, Field, Panel, StepFrame, primaryButton, secondaryButton } from '../../components/Shell';
 import { AnswerBadge } from '../../components/SimulatedBadge';
 import { STEPS } from '../steps';
 import { MARIA_DOC, MARIA_PAYS, PURCHASE, errorText, euros, post, useScene } from '../scene';
 import { DEMO } from '../../../shared/types';
+import { saveShopView, saveWallet, startSignIn } from '../../signin/flow';
 
 type Enrolled = { pass: Omit<Pass, 'personKey'>; passToken: string; obp: { accountId: string; bankId: string; status: string } };
 type Done = { enrolled: Enrolled; decision: Decision; replayed: boolean; seed: boolean; bank: 'live' | 'replayed' | 'simulated' };
@@ -18,11 +19,21 @@ export function Step2() {
     setRun({ phase: 'running' });
     try {
       const pass = await post<Enrolled>('/api/pass', { action: 'enrol', ...MARIA_DOC });
+      // This browser now holds Maria's Pass: "Sign in with Cosign" below uses it.
+      saveWallet({ passToken: pass.data.passToken, passId: pass.data.pass.passId });
       const buy = await post<Decision>('/api/checkout', {
         ...PURCHASE, ...MARIA_PAYS, passToken: pass.data.passToken, priceCents: DEMO.faceCents, actor: 'person',
       });
       setRun({ phase: 'done', enrolled: pass.data, decision: buy.data, replayed: pass.replayed || buy.replayed, seed: pass.seed || buy.seed, bank: pass.seed ? 'simulated' : pass.replayed ? 'replayed' : 'live' });
     } catch (e) { setRun({ phase: 'failed', message: errorText(e) }); }
+  };
+
+  const [signingIn, setSigningIn] = useState(false);
+  const signIn = async () => {
+    setSigningIn(true);
+    saveShopView('inter-tickets', null);
+    saveShopView('milan-store', null);
+    await startSignIn('inter-tickets');
   };
 
   const done = run.phase === 'done' ? run : null;
@@ -69,6 +80,15 @@ export function Step2() {
           </div>
         </div>
       </Panel>
+
+      {done && (
+        <div className="flex items-center gap-6">
+          <button type="button" data-testid="signin-cosign" className={secondaryButton} disabled={signingIn} onClick={signIn}>
+            Sign in to Inter Tickets with Cosign
+          </button>
+          <span className="text-lg text-slate-600">The shop gets a code for Maria at this shop and that she is a verified person. No name.</span>
+        </div>
+      )}
 
       {scene.phase === 'failed' && <Failure message={scene.message} />}
       {run.phase === 'failed' && <Failure message={run.message} />}

@@ -36,10 +36,11 @@ export function apiPlugin(): Plugin {
     },
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        const match = /^\/api\/([a-z0-9-]+)(?:[/?]|$)/.exec(req.url ?? '');
-        if (!match) return next();
-        const file = resolve(process.cwd(), 'netlify/functions', `${match[1]}.ts`);
-        if (!existsSync(file)) return send(res, fail(404, `no function named ${match[1]}`));
+        // /oidc/* is the OpenID Connect provider (netlify/functions/oidc.ts), the rest lives under /api/<name>.
+        const name = /^\/oidc(?:[/?]|$)/.test(req.url ?? '') ? 'oidc' : /^\/api\/([a-z0-9-]+)(?:[/?]|$)/.exec(req.url ?? '')?.[1];
+        if (!name) return next();
+        const file = resolve(process.cwd(), 'netlify/functions', `${name}.ts`);
+        if (!existsSync(file)) return send(res, fail(404, `no function named ${name}`));
         try {
           const mod = await server.ssrLoadModule(file);
           await send(res, await mod.default(await toRequest(req)));
