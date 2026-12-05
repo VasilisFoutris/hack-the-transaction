@@ -12,14 +12,14 @@ function Row({ label, value, testId, muted }: { label: string; value: string; te
   return (
     <div className="flex items-baseline justify-between gap-6 border-b border-slate-100 py-3 last:border-0">
       <span className="text-lg text-slate-600">{label}</span>
-      <span data-testid={testId} className={`text-2xl font-semibold ${muted ? 'text-slate-400' : 'font-mono text-slate-900'}`}>{value}</span>
+      <span data-testid={testId} className={`min-w-0 text-right text-xl font-semibold break-all sm:text-2xl ${muted ? 'text-slate-400' : 'font-mono text-slate-900'}`}>{value}</span>
     </div>
   );
 }
 
 function Seen({ shop, view, testId }: { shop: string; view: ShopView; testId: string }) {
   return (
-    <section data-testid={testId} className="rounded-xl border border-slate-200 bg-white px-7 py-5 shadow-sm">
+    <section data-testid={testId} className="rounded-xl border border-slate-200 bg-white px-5 py-5 sm:px-7">
       <h2 className="mb-1 text-xl font-semibold text-slate-500">What {shop} sees</h2>
       <Row label="Your code at this shop" value={view.sub} testId={`${testId}-sub`} />
       <Row label="Verified person" value={view.human_verified ? 'Yes' : 'No'} testId={`${testId}-verified`} />
@@ -51,7 +51,7 @@ export function ShopCallback({ path, go }: { path: string; go: (to: string) => v
 
   return (
     <Plain brand={<span>{client?.name ?? 'Shop'}</span>}>
-      <h1 data-testid="shop-title" className="text-[36px] leading-[1.2] font-semibold tracking-tight text-slate-900">
+      <h1 data-testid="shop-title" className="text-[26px] leading-[1.25] sm:text-[36px] sm:leading-[1.2] font-semibold tracking-tight text-slate-900">
         {done ? `Signed in to ${client?.name} with Cosign` : state.at === 'loading' ? 'Checking the sign in' : 'Not signed in'}
       </h1>
       {state.at === 'failed' && <Failure message={state.message} />}
@@ -59,10 +59,10 @@ export function ShopCallback({ path, go }: { path: string; go: (to: string) => v
       {done && otherView && otherView.sub !== done.sub && (
         <>
           <Seen shop={other.name} view={otherView} testId="shop-other" />
-          <p data-testid="shop-compare" className="text-xl font-semibold text-slate-900">Same person, two shops, two codes. The shops cannot match them.</p>
+          <p data-testid="shop-compare" className="text-lg font-semibold sm:text-xl text-slate-900">Same person, two shops, two codes. The shops cannot match them.</p>
         </>
       )}
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         {done && !otherView && (
           <button type="button" data-testid="shop-other-signin" className={primaryButton} onClick={() => startSignIn(other.clientId)}>
             Sign in to {other.name} too

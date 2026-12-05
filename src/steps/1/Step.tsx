@@ -24,13 +24,13 @@ export function Step1() {
   return (
     <StepFrame step={STEPS[0]} badge={<SimulatedBadge kind="simulated" />}>
       <Panel title="One scalper, a bot script and a shop with no idea who is buying">
-        <div className="grid grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
           <Stat label="accounts, each with its own email and IP"><Big>34</Big></Stat>
           <Stat label="tickets per account, the shop's only rule"><Big>2</Big></Stat>
-          <Stat label="derby tickets bought by one person"><Big testId="tickets-total" tone="accent">{shown}</Big></Stat>
+          <Stat label="derby tickets bought by one person"><Big testId="tickets-total">{shown}</Big></Stat>
         </div>
       </Panel>
-      <p className="max-w-[900px] text-xl text-slate-600">
+      <p className="max-w-[900px] text-lg text-slate-600 sm:text-xl">
         The shop counts accounts, not people. Fans who queue for the derby find it sold out, then pay double on resale sites.
       </p>
       {scene.phase === 'failed' && <Failure message={scene.message} />}

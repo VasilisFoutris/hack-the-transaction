@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { Decision, SignedMandate } from '../../../shared/types';
-import { Big, Failure, Panel, StepFrame, primaryButton, secondaryButton } from '../../components/Shell';
+import { Big, Failure, Panel, StepFrame, cosignButton, secondaryButton } from '../../components/Shell';
 import { AnswerBadge } from '../../components/SimulatedBadge';
 import { Chat, MandateView } from '../agent-parts';
 import { STEPS } from '../steps';
-import { MARIA_PAYS, OUTCOME_WORDS, PURCHASE, UPGRADE_PROMPT, errorText, post, signForAgent, useScene } from '../scene';
+import { MARIA_PAYS, OUTCOME_WORDS, PURCHASE, UPGRADE_PROMPT, decisionText, errorText, post, signForAgent, useScene } from '../scene';
 
 const PRICE = 12000;
 
@@ -59,40 +59,40 @@ export function Step4() {
 
   return (
     <StepFrame step={STEPS[3]} badge={<AnswerBadge replayed={replayed} seed={seed} />}>
-      <Panel title="The mandate Maria signs for her agent">
+      <Panel title="Her mandate: the same €80 limit as before">
         <MandateView maxPriceCents={8000} signed={signed} valid={valid} holding={holding} />
       </Panel>
       <Panel title="Her agent at the shop">
         <Chat prompt={UPGRADE_PROMPT} reply={run.phase === 'done' ? run.answer.reply : run.phase === 'asking' ? 'Asking the shop' : <span className="text-slate-400">Waiting for the signed mandate</span>} />
       </Panel>
       <Panel title="The checkout's answer">
-        <div className="flex items-center justify-between gap-8">
-          <div className="flex items-baseline gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+          <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
             <Big tone="muted">€120</Big>
-            <Big testId="decision" tone={decision ? 'accent' : 'muted'}>{decision ? OUTCOME_WORDS[decision.outcome] : 'Not asked yet'}</Big>
+            <Big testId="decision" tone={decision ? 'ink' : 'muted'}>{decision ? OUTCOME_WORDS[decision.outcome] : 'Not asked yet'}</Big>
           </div>
           {asked && answer.phase === 'none' && (
-            <div className="flex items-center gap-3">
-              <span className="text-lg text-slate-600">Maria's phone:</span>
-              <button type="button" data-testid="approve" className={secondaryButton} onClick={approve}>Approve</button>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-lg text-slate-600">On Maria's phone</span>
+              <button type="button" data-testid="approve" className={cosignButton} onClick={approve}>Approve</button>
               <button type="button" data-testid="decline" className={secondaryButton} onClick={() => setAnswer({ phase: 'declined' })}>Decline</button>
             </div>
           )}
         </div>
-        <p className="mt-4 text-xl text-slate-600">
+        <p className="mt-4 text-lg text-slate-600 sm:text-xl">
           {answer.phase === 'declined' ? 'Maria declined. Nothing was bought and nothing was charged.'
             : answer.phase === 'buying' ? 'Maria approved. Buying the seat for her.'
-            : answer.phase === 'bought' ? (answer.decision.outcome === 'allowed' ? `Maria approved and bought it herself. Her cap is ${answer.decision.used} of ${answer.decision.cap}.` : `Maria approved, but the checkout said ${OUTCOME_WORDS[answer.decision.outcome].toLowerCase()}.`)
+            : answer.phase === 'bought' ? (answer.decision.outcome === 'allowed' ? `Maria approved and bought it herself. Her cap is ${answer.decision.used} of ${answer.decision.cap}.` : `Maria approved. The checkout did not allow it. ${decisionText(answer.decision)}`)
             : asked ? '€120 is over the €80 Maria signed for. The agent cannot buy it alone. Nothing was charged.'
-            : decision ? `The checkout said ${decision.outcome}: ${decision.reason}.`
+            : decision ? `The agent did not buy. ${decisionText(decision)}`
             : 'The agent only buys inside what Maria signed.'}
         </p>
       </Panel>
       {scene.phase === 'failed' && <Failure message={scene.message} />}
       {run.phase === 'failed' && <Failure message={run.message} />}
       {answer.phase === 'failed' && <Failure message={answer.message} />}
-      {run.phase !== 'done' && <button type="button" data-testid="approval-run" className={primaryButton} disabled={!maria || run.phase === 'signing' || run.phase === 'asking'} onClick={go}>
-        {run.phase === 'signing' ? 'Signing' : run.phase === 'asking' ? 'The agent is asking' : 'Sign and send the agent for the €120 seat'}
+      {run.phase !== 'done' && <button type="button" data-testid="approval-run" className={cosignButton} disabled={!maria || run.phase === 'signing' || run.phase === 'asking'} onClick={go}>
+        {run.phase === 'signing' ? 'Signing' : run.phase === 'asking' ? 'The agent is asking' : 'Sign with passkey and send her agent'}
       </button>}
     </StepFrame>
   );

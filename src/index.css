@@ -1,7 +1,13 @@
 @import 'tailwindcss';
 
+/* V5 brand tokens. Blue only where the person co-signs, on the Human Pass, the cap meter and the current step. */
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-brand: #0a5dfe;
+  --color-brand-ink: #064fdc;
+  --color-brand-deep: #0846c4;
+  --color-brand-tint: #eef4ff;
+  --color-brand-line: #b9d0ff;
 }
 
 :root {
@@ -10,9 +16,10 @@
 
 body {
   margin: 0;
-  background: #eceff3;
+  background: #f4f6f9;
   color: #14202b;
   font-family: var(--font-sans);
   font-size: 18px;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }

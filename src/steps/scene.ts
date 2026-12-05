@@ -131,7 +131,7 @@ export async function signForAgent(passToken: string, passId: string): Promise<{
   return { signed, valid: data.valid, holding: data.holding };
 }
 
-export const OUTCOME_WORDS: Record<Outcome, string> = { allowed: 'Allowed', ask: 'Approval requested', refused: 'Refused', step_up: 'Step-up asked' };
+export const OUTCOME_WORDS: Record<Outcome, string> = { allowed: 'Allowed', ask: 'Approval requested', refused: 'Refused', step_up: 'Extra check asked' };
 export const REASON_WORDS: Record<Reason, string> = {
   ok: 'Within the cap',
   bad_pass: 'Pass not valid',
@@ -144,6 +144,9 @@ export const REASON_WORDS: Record<Reason, string> = {
   not_yet: 'Mandate not open yet',
   cancelled: 'Mandate cancelled',
 };
+
+/** A decision in words, for the rare answer a step did not expect. Never a raw code on screen. */
+export const decisionText = (d: { outcome: Outcome; reason: Reason }) => `${OUTCOME_WORDS[d.outcome]}. ${REASON_WORDS[d.reason]}.`;
 
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 

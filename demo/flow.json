@@ -23,7 +23,7 @@
     },
     {
       "id": "2",
-      "say": "Maria passes the bank check once, gets one Human Pass and buys one ticket. The shop sees only a pseudonym.",
+      "say": "Maria passes the bank check once, gets one Human Pass and buys one ticket. The shop sees only a code, never her name.",
       "criterion": "Security and trust",
       "simulated": true,
       "replays": true,
@@ -44,7 +44,7 @@
         {
           "expect": {
             "selector": "[data-testid=merchant-view]",
-            "text": "Pseudonym",
+            "text": "Her code at this shop",
             "exact": false
           }
         }

@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import type { Decision } from '../../../shared/types';
 import { DEMO } from '../../../shared/types';
-import { Big, Failure, Panel, StepFrame, primaryButton } from '../../components/Shell';
-import { SimulatedBadge } from '../../components/SimulatedBadge';
-import { AnswerBadge } from '../../components/SimulatedBadge';
+import { Big, Failure, Panel, StepFrame, cosignButton } from '../../components/Shell';
+import { AnswerBadge, SimulatedBadge } from '../../components/SimulatedBadge';
 import { STEPS } from '../steps';
 import { FRIEND_NAME, OUTCOME_WORDS, REASON_WORDS, errorText, euros, post, signAcceptance, useScene } from '../scene';
 
@@ -48,15 +47,15 @@ export function Step6() {
   return (
     <StepFrame step={STEPS[5]} badge={<AnswerBadge replayed={replayed} seed={seed} />}>
       <Panel title="A derby ticket moves only from Pass to Pass">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-10">
+        <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-[1fr_auto_1fr] sm:gap-10">
           <div className="flex flex-col gap-3 rounded-xl bg-slate-50 px-6 py-5">
             <span className="text-xl font-semibold text-slate-900">Maria</span>
             <Big>{`${mariaUsed} of ${maria?.cap ?? 2}`}</Big>
             <span className="text-lg text-slate-600">tickets held for the derby</span>
           </div>
           <div className="flex flex-col items-center gap-2 text-center">
-            <span className="rounded-lg border-2 border-dashed border-indigo-300 bg-indigo-50 px-5 py-3 text-xl font-semibold text-indigo-800">1 ticket, {euros(DEMO.faceCents)}</span>
-            <span className="text-4xl leading-none text-indigo-700" aria-hidden>→</span>
+            <span className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-lg font-semibold text-slate-900 sm:text-xl">1 ticket, {euros(DEMO.faceCents)}</span>
+            <span className="rotate-90 text-3xl leading-none text-slate-400 sm:rotate-0" aria-hidden>→</span>
             <span className="text-base text-slate-500">face value, no markup</span>
           </div>
           <div className="flex flex-col gap-3 rounded-xl bg-slate-50 px-6 py-5">
@@ -65,7 +64,7 @@ export function Step6() {
             <span className="text-lg text-slate-600">tickets held for the derby</span>
           </div>
         </div>
-        <p className="mt-6 text-xl text-slate-600">
+        <p className="mt-6 text-lg text-slate-600 sm:text-xl">
           {decision
             ? moved ? `${OUTCOME_WORDS.allowed}. The ticket now sits on ${FRIEND_NAME}'s Pass and counts against his cap. A price above face value is refused.` : `${OUTCOME_WORDS[decision.outcome]}: ${REASON_WORDS[decision.reason]}.`
             : `${FRIEND_NAME} has his own Human Pass. Caps follow whoever holds the tickets, so a ticket passed on still counts once.`}
@@ -73,20 +72,20 @@ export function Step6() {
       </Panel>
       {moved && decision && (
         <Panel title={`${FRIEND_NAME}'s ticket, after he signed to accept it`}>
-          <div className="flex items-center gap-10">
+          <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-10">
             {qr ? <img data-testid="ticket-qr" src={qr} alt={`QR code of ticket ${decision.ticketId}`} className="h-40 w-40 rounded-lg border border-slate-200" /> : <div className="h-40 w-40 rounded-lg bg-slate-100" />}
-            <div className="flex flex-col gap-3 text-xl text-slate-700">
-              <span>Ticket <span className="font-mono text-slate-900">{decision.ticketId}</span></span>
-              <span>Holder <span className="font-mono text-slate-900">{decision.pseudonym}</span></span>
-              <span className="flex items-center gap-3">Signed on {FRIEND_NAME}'s phone with a software key <SimulatedBadge kind="simulated" /></span>
+            <div className="flex min-w-0 flex-col gap-3 text-lg text-slate-700 sm:text-xl">
+              <span className="break-all">Ticket <span className="font-mono text-slate-900">{decision.ticketId}</span></span>
+              <span className="break-all">Holder <span className="font-mono text-slate-900">{decision.pseudonym}</span></span>
+              <span className="flex flex-wrap items-center gap-3">Signed on {FRIEND_NAME}'s phone with a software key <SimulatedBadge kind="simulated" /></span>
             </div>
           </div>
         </Panel>
       )}
       {scene.phase === 'failed' && <Failure message={scene.message} />}
       {run.phase === 'failed' && <Failure message={run.message} />}
-      {run.phase !== 'done' && <button type="button" data-testid="transfer-run" className={primaryButton} disabled={!maria || !friend || run.phase === 'running'} onClick={go}>
-        {run.phase === 'running' ? 'Passing the ticket' : `Pass one ticket to ${FRIEND_NAME} at ${euros(DEMO.faceCents)}`}
+      {run.phase !== 'done' && <button type="button" data-testid="transfer-run" className={cosignButton} disabled={!maria || !friend || run.phase === 'running'} onClick={go}>
+        {run.phase === 'running' ? 'Passing the ticket' : `Pass one ticket to ${FRIEND_NAME} for ${euros(DEMO.faceCents)}`}
       </button>}
     </StepFrame>
   );
