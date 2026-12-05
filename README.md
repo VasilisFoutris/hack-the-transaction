@@ -211,14 +211,14 @@ flowchart LR
 
 ## Privacy and security by design
 
-- **No names in Cosign's records.** The person key is an HMAC-SHA256 of country, document type and number with a server secret. The same person always gets the same key and the document itself is never stored (`server/identity/pass.ts`).
-- **A different code per shop.** A shop sees `ps_` followed by an HMAC of the person key, the shop and the event, so two shops cannot join their records (`server/checkout/pseudonym.ts`).
-- **One cap across all shops.** The cap counts on an HMAC of the person key and the event with no shop in it. No shop ever sees that key (`server/checkout/cap.ts`).
-- **A new Pass never resets the cap.** Enrolling again revokes the old Pass but keeps the same person key, so the count carries over.
-- **Signed limits.** A mandate is valid only with the person's passkey signature and only inside its time window and amount (`server/checkout/signature.ts`, `server/checkout/mandate.ts`).
-- **Charge last.** Stripe is called only after every check passes, so refused and pending purchases never touch the card (`server/checkout/decide.ts`).
-- **Test keys only.** `assertTestKey` refuses any Stripe key that is not a test key (`server/pay.ts`).
-- **Answers that leak nothing.** A shop learns allowed, ask or refused with a reason, never the person's name, count or cap.
+- Cosign's records hold no names. The person key is an HMAC-SHA256 of country, document type and number with a server secret, so the same person always gets the same key while the document itself is never stored (`server/identity/pass.ts`).
+- Each shop sees its own code for a person: `ps_` followed by an HMAC of the person key, the shop and the event. Two shops cannot join their records (`server/checkout/pseudonym.ts`).
+- The cap counts on an HMAC of the person key and the event with no shop in it, which is why it holds across all shops. No shop ever sees that key (`server/checkout/cap.ts`).
+- Enrolling again revokes the old Pass but keeps the same person key, so a new Pass never resets the cap.
+- A mandate counts only with the person's passkey signature and only inside its time window and amount (`server/checkout/signature.ts`, `server/checkout/mandate.ts`).
+- Stripe is called only after every check passes, so a refused or pending purchase never touches the card (`server/checkout/decide.ts`).
+- `assertTestKey` refuses any Stripe key that is not a test key (`server/pay.ts`).
+- A shop learns allowed, ask or refused with a reason, never the person's name, count or cap.
 
 ## For reviewers and AI agents
 

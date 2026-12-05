@@ -42,18 +42,18 @@ function billSentence(bill: Bill): string {
   if (bill.tickets === 0) return 'No fair tickets were sold, so nothing is due.';
   const parts = bill.lines.map((l, i) => `${i === 0 ? plural(l.tickets, 'fair ticket', 'fair tickets') : l.tickets} at ${euro(l.feeCents)}${bill.lines.length === 1 ? ' each' : ''}`);
   const lines = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
-  return `${lines}, ${euro(bill.totalCents)} in total.`;
+  return `The bill is ${euro(bill.totalCents)} for ${lines}.`;
 }
 
 function blockedSentence(n: number): string {
-  if (n === 0) return 'No attempts were blocked.';
-  return `${plural(n, 'attempt was', 'attempts were')} blocked and not billed.`;
+  if (n === 0) return '';
+  return `The ${plural(n, 'blocked attempt is', 'blocked attempts are')} not on it.`;
 }
 
 function chargeSentence(bill: Bill): string {
-  if (bill.status === 'nothing_due') return 'Nothing was charged.';
+  if (bill.status === 'nothing_due') return '';
   if (bill.status === 'not_charged_yet') return 'The card has not been charged yet. Close the derby again to retry.';
-  return bill.card ? `Charged to the ${brandName(bill.card.brand)} ending ${bill.card.last4}.` : 'Charged to the saved card.';
+  return bill.card ? `Cosign charged it to the ${brandName(bill.card.brand)} ending ${bill.card.last4}.` : 'Cosign charged it to the saved card.';
 }
 
 /** The organiser: registers with a test card, then closes the derby and is billed once for the fair tickets. */
@@ -105,7 +105,7 @@ export function Organiser({ go }: { go: (path: string) => void }) {
         <Panel title="Register as the organiser" testId="organiser-register-panel">
           {card ? (
             <p data-testid="organiser-card" className="text-xl text-slate-900 sm:text-2xl">
-              {state?.organiser.name} is registered. Card saved, ending {card.last4}. Nothing was charged.
+              {state?.organiser.name} is registered with the card ending {card.last4}. Nothing is charged until the bill.
             </p>
           ) : (
             <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); post('register'); }}>
@@ -132,7 +132,7 @@ export function Organiser({ go }: { go: (path: string) => void }) {
             <div className="flex flex-col gap-4">
               <Big testId="bill-total" size={64}>{euro(bill.totalCents)}</Big>
               <p data-testid="bill-line" className="max-w-[900px] text-xl leading-snug text-slate-900 sm:text-2xl">
-                {billSentence(bill)} {blockedSentence(bill.blocked)} {chargeSentence(bill)}
+                {[billSentence(bill), blockedSentence(bill.blocked), chargeSentence(bill)].filter(Boolean).join(" ")}
               </p>
               <p className="text-base text-slate-500">
                 The bill covers every sale up to {when(bill.period.to)}. It holds counts and amounts only, never who bought a ticket. Closing the derby again shows the same bill and charges nothing more.
