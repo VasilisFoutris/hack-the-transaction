@@ -19,6 +19,7 @@ type Run =
 export function Step3() {
   const scene = useScene(3);
   const [run, setRun] = useState<Run>({ phase: 'idle' });
+  const [holding, setHolding] = useState<boolean | undefined>();
   const [other, setOther] = useState<{ phase: 'idle' | 'trying' } | { phase: 'done'; decision: Decision } | { phase: 'failed'; message: string }>({ phase: 'idle' });
   const maria = scene.phase === 'ready' ? scene.scene.maria : undefined;
 
@@ -27,8 +28,10 @@ export function Step3() {
     setRun({ phase: 'signing' });
     let signed: SignedMandate | undefined;
     let valid: boolean | undefined;
+    let holding: boolean | undefined;
     try {
-      ({ signed, valid } = await signForAgent(maria.passToken, maria.passId));
+      ({ signed, valid, holding } = await signForAgent(maria.passToken, maria.passId));
+      setHolding(holding);
       setRun({ phase: 'buying', signed, valid });
       const { data, replayed, seed } = await post<AgentAnswer>('/api/agent', { prompt: MARIA_PROMPT, passToken: maria.passToken, signed });
       setRun({ phase: 'done', signed, valid, answer: data, replayed, seed });
@@ -55,7 +58,7 @@ export function Step3() {
   return (
     <StepFrame step={STEPS[2]} badge={<AnswerBadge replayed={replayed} seed={seed} />}>
       <Panel title="The mandate Maria signs for her agent">
-        <MandateView maxPriceCents={8000} signed={signed} valid={valid} />
+        <MandateView maxPriceCents={8000} signed={signed} valid={valid} holding={holding} />
       </Panel>
       <Panel title="Her agent at the shop">
         <Chat prompt={MARIA_PROMPT} reply={run.phase === 'done' ? run.answer.reply : run.phase === 'buying' ? 'Buying inside the mandate' : <span className="text-slate-400">Waiting for the signed mandate</span>} />

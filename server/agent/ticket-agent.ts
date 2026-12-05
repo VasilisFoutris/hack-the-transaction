@@ -49,6 +49,8 @@ export function replyFor(d: Decision, priceCents: number, maxCents: number): str
     case 'outside_mandate': return `This ticket costs ${euros(priceCents)}, more than the ${euros(maxCents)} your mandate allows, so I asked you to approve it.`;
     case 'cap_full': return `I did not buy: you already hold ${d.used} of ${d.cap} tickets for this match.`;
     case 'expired': return 'I did not buy: your mandate has expired. Sign a new one and I will try again.';
+    case 'not_yet': return 'I did not buy yet: your mandate opens when the sale starts. I will buy then.';
+    case 'cancelled': return 'I did not buy: you cancelled this mandate.';
     case 'bad_signature': return 'I did not buy: there is no mandate signed by your Pass for this purchase.';
     case 'bad_pass': return 'I did not buy: your Human Pass did not check out.';
     case 'shared_card':

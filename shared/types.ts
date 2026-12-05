@@ -8,12 +8,13 @@ export type Pass = {
   issuedAt: string;
   credential?: { id: string; publicKey: string; kind: 'passkey' | 'software' };
 };
-export type Mandate = { mandateId: string; passId: string; merchant: string; event: string; maxQty: number; maxPriceCents: number; currency: 'eur'; expiresAt: string };
+export type Mandate = { mandateId: string; passId: string; merchant: string; event: string; maxQty: number; maxPriceCents: number; currency: 'eur'; expiresAt: string; notBefore?: string };
 export type SignedMandate = { mandate: Mandate; assertion: string; kind: 'passkey' | 'software' };
 export type Actor = 'person' | 'agent';
-export type PurchaseRequest = { passToken: string; merchant: string; event: string; qty: number; priceCents: number; actor: Actor; signed?: SignedMandate; cardToken: string; deviceId: string };
+/** approves: a person buying what their agent asked for names that mandate, so the purchase uses the tickets it holds. */
+export type PurchaseRequest = { passToken: string; merchant: string; event: string; qty: number; priceCents: number; actor: Actor; signed?: SignedMandate; approves?: string; cardToken: string; deviceId: string };
 export type Outcome = 'allowed' | 'ask' | 'refused' | 'step_up';
-export type Reason = 'ok' | 'bad_pass' | 'bad_signature' | 'expired' | 'outside_mandate' | 'cap_full' | 'shared_card' | 'shared_device';
+export type Reason = 'ok' | 'bad_pass' | 'bad_signature' | 'expired' | 'outside_mandate' | 'cap_full' | 'shared_card' | 'shared_device' | 'not_yet' | 'cancelled';
 export type Decision = { outcome: Outcome; reason: Reason; pseudonym: string; used: number; cap: number; paymentId?: string; ticketId?: string };
 export type Ticket = { ticketId: string; event: string; holderPassId: string; faceCents: number };
 export type AuditEvent = { at: string; pseudonym: string; merchant: string; event: string; actor: Actor; mandateId?: string; outcome: Outcome; reason: Reason; kind?: 'purchase' | 'transfer' };

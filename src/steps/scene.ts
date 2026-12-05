@@ -117,7 +117,7 @@ export function derbyMandate(passId: string): Mandate {
 }
 
 /** Registers the credential, signs the mandate and checks the signature on the server. */
-export async function signForAgent(passToken: string, passId: string): Promise<{ signed: SignedMandate; valid: boolean }> {
+export async function signForAgent(passToken: string, passId: string): Promise<{ signed: SignedMandate; valid: boolean; holding?: boolean }> {
   const use = await ensureCredential(passToken, passId);
   let signed: SignedMandate;
   try {
@@ -127,8 +127,8 @@ export async function signForAgent(passToken: string, passId: string): Promise<{
     if (use.kind === 'passkey') savePasskey(null);
     throw e;
   }
-  const { data } = await post<{ valid: boolean }>('/api/mandate', { ...signed, passToken });
-  return { signed, valid: data.valid };
+  const { data } = await post<{ valid: boolean; holding?: boolean }>('/api/mandate', { ...signed, passToken });
+  return { signed, valid: data.valid, holding: data.holding };
 }
 
 export const OUTCOME_WORDS: Record<Outcome, string> = { allowed: 'Allowed', ask: 'Approval requested', refused: 'Refused', step_up: 'Step-up asked' };
@@ -141,6 +141,8 @@ export const REASON_WORDS: Record<Reason, string> = {
   cap_full: 'Cap full',
   shared_card: 'Card on many Passes',
   shared_device: 'Device on many Passes',
+  not_yet: 'Mandate not open yet',
+  cancelled: 'Mandate cancelled',
 };
 
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));

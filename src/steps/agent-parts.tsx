@@ -5,7 +5,7 @@ import { SimulatedBadge } from '../components/SimulatedBadge';
 import { euros } from './scene';
 
 /** The mandate Maria signs: shop, event, quantity, top price and expiry, then how it was signed. */
-export function MandateView({ maxPriceCents, signed, valid }: { maxPriceCents: number; signed: SignedMandate | null; valid: boolean | null }) {
+export function MandateView({ maxPriceCents, signed, valid, holding }: { maxPriceCents: number; signed: SignedMandate | null; valid: boolean | null; holding?: boolean }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-5 gap-6">
@@ -21,6 +21,7 @@ export function MandateView({ maxPriceCents, signed, valid }: { maxPriceCents: n
             <span>Signed with her <strong className="font-semibold text-slate-900">passkey</strong></span>
             {signed.kind === 'software' && <SimulatedBadge kind="simulated" />}
             {valid !== null && <Chip tone={valid ? 'accent' : 'alert'}>{valid ? 'Signature valid' : 'Signature not valid'}</Chip>}
+            {valid && holding !== undefined && <Chip tone={holding ? 'accent' : 'alert'}>{holding ? '1 ticket held from her cap' : 'No room left in her cap'}</Chip>}
             {signed.kind === 'software' && <span className="text-base text-slate-500">No passkey in this browser: a software key signed.</span>}
           </>
         ) : (

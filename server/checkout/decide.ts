@@ -7,6 +7,7 @@ import { assertTestKey, cardFingerprint, chargeTicket, type PayDeps } from '../p
 import { getStore, type Store } from '../store';
 import { appendAudit } from './audit';
 import { addUsed, capKey, fitsCap, readUsed } from './cap';
+import { getHold, heldFor } from './hold';
 import { mandateUsedKey, withinMandate } from './mandate';
 import { pseudonym } from './pseudonym';
 import { riskCheck } from './risk';
@@ -93,14 +94,25 @@ async function run(req: PurchaseRequest, deps: CheckoutDeps): Promise<Run> {
     const verify = deps.verifyMandate ?? realVerifyMandate;
     const sig = await verify(signed, pass, rp.rpID, rp.origin).catch(() => ({ ok: false }));
     if (!sig.ok) return finish('refused', 'bad_signature', ps, used);
+    const hold = await getHold(store, signed.mandate.mandateId);
+    if (hold?.cancelled) return finish('refused', 'cancelled', ps, used);
     const key = mandateUsedKey(signed.mandate.mandateId);
     const within = withinMandate(signed.mandate, req, (await store.get<number>(key)) ?? 0, deps.now());
-    if (!within.ok) return finish(within.reason === 'expired' ? 'refused' : 'ask', within.reason, ps, used);
+    if (!within.ok) return finish(within.reason === 'outside_mandate' ? 'ask' : 'refused', within.reason, ps, used);
     bumpMandate = key;
   }
 
-  // 5. The cap, per person per event, at every shop.
-  if (!fitsCap(used, req.qty)) return finish('refused', 'cap_full', ps, used);
+  // A person approving what their agent asked for buys with the tickets that mandate holds (AC4.4).
+  if (req.actor === 'person' && typeof req.approves === 'string') {
+    const hold = await getHold(store, req.approves);
+    if (hold && hold.passId === pass.passId && !hold.cancelled) bumpMandate = mandateUsedKey(req.approves);
+  }
+  const ownHold = req.actor === 'agent' ? mandateId : bumpMandate ? req.approves : undefined;
+
+  // 5. The cap, per person per event, at every shop. Tickets that live mandates hold count too,
+  // except the ones held by the mandate this purchase runs under.
+  const held = await heldFor(store, ck, deps.now(), ownHold);
+  if (!fitsCap(used + held, req.qty)) return finish('refused', 'cap_full', ps, used);
 
   // 6. Card and device. A live key stops here, before withFallback could replay around the guard.
   if (deps.pay.secretKey) assertTestKey(deps.pay.secretKey);

@@ -20,6 +20,7 @@ type Answer = { phase: 'none' } | { phase: 'declined' } | { phase: 'buying' } | 
 export function Step4() {
   const scene = useScene(4);
   const [run, setRun] = useState<Run>({ phase: 'idle' });
+  const [holding, setHolding] = useState<boolean | undefined>();
   const [answer, setAnswer] = useState<Answer>({ phase: 'none' });
   const maria = scene.phase === 'ready' ? scene.scene.maria : undefined;
 
@@ -28,20 +29,23 @@ export function Step4() {
     setRun({ phase: 'signing' });
     let signed: SignedMandate | undefined;
     let valid: boolean | undefined;
+    let holding: boolean | undefined;
     try {
-      ({ signed, valid } = await signForAgent(maria.passToken, maria.passId));
+      ({ signed, valid, holding } = await signForAgent(maria.passToken, maria.passId));
+      setHolding(holding);
       setRun({ phase: 'asking', signed, valid });
       const { data, replayed, seed } = await post<AgentAnswer>('/api/agent', { prompt: UPGRADE_PROMPT, passToken: maria.passToken, signed, priceCents: PRICE });
       setRun({ phase: 'done', signed, valid, answer: data, replayed, seed });
     } catch (e) { setRun({ phase: 'failed', message: errorText(e), signed, valid }); }
   };
 
-  // Maria says yes on her phone: she buys the seat herself as a person and it counts against her cap.
+  // Maria says yes on her phone: she buys the seat herself, with the ticket her mandate holds.
   const approve = async () => {
     if (!maria) return;
     setAnswer({ phase: 'buying' });
     try {
-      const { data } = await post<Decision>('/api/checkout', { ...PURCHASE, ...MARIA_PAYS, passToken: maria.passToken, priceCents: PRICE, actor: 'person' });
+      const approves = run.phase === 'done' ? run.signed.mandate.mandateId : undefined;
+      const { data } = await post<Decision>('/api/checkout', { ...PURCHASE, ...MARIA_PAYS, passToken: maria.passToken, priceCents: PRICE, actor: 'person', approves });
       setAnswer({ phase: 'bought', decision: data });
     } catch (e) { setAnswer({ phase: 'failed', message: errorText(e) }); }
   };
@@ -56,7 +60,7 @@ export function Step4() {
   return (
     <StepFrame step={STEPS[3]} badge={<AnswerBadge replayed={replayed} seed={seed} />}>
       <Panel title="The mandate Maria signs for her agent">
-        <MandateView maxPriceCents={8000} signed={signed} valid={valid} />
+        <MandateView maxPriceCents={8000} signed={signed} valid={valid} holding={holding} />
       </Panel>
       <Panel title="Her agent at the shop">
         <Chat prompt={UPGRADE_PROMPT} reply={run.phase === 'done' ? run.answer.reply : run.phase === 'asking' ? 'Asking the shop' : <span className="text-slate-400">Waiting for the signed mandate</span>} />
