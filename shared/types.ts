@@ -1,0 +1,26 @@
+// The seams of Cosign. Built once by the skeleton; slices read them and do not change them.
+export type Claims = { unique: true; over18: boolean; country: string };
+export type Pass = {
+  passId: string;
+  personKey: string;
+  claims: Claims;
+  status: 'active' | 'revoked';
+  issuedAt: string;
+  credential?: { id: string; publicKey: string; kind: 'passkey' | 'software' };
+};
+export type Mandate = { mandateId: string; passId: string; merchant: string; event: string; maxQty: number; maxPriceCents: number; currency: 'eur'; expiresAt: string };
+export type SignedMandate = { mandate: Mandate; assertion: string; kind: 'passkey' | 'software' };
+export type Actor = 'person' | 'agent';
+export type PurchaseRequest = { passToken: string; merchant: string; event: string; qty: number; priceCents: number; actor: Actor; signed?: SignedMandate; cardToken: string; deviceId: string };
+export type Outcome = 'allowed' | 'ask' | 'refused' | 'step_up';
+export type Reason = 'ok' | 'bad_pass' | 'bad_signature' | 'expired' | 'outside_mandate' | 'cap_full' | 'shared_card' | 'shared_device';
+export type Decision = { outcome: Outcome; reason: Reason; pseudonym: string; used: number; cap: number; paymentId?: string; ticketId?: string };
+export type Ticket = { ticketId: string; event: string; holderPassId: string; faceCents: number };
+export type AuditEvent = { at: string; pseudonym: string; merchant: string; event: string; actor: Actor; mandateId?: string; outcome: Outcome; reason: Reason; kind?: 'purchase' | 'transfer' };
+export type Answer<T> = T & { replayed: boolean; seed: boolean };
+
+/** The demo event and the rules every slice shares. */
+export const CAP_PER_EVENT = 2;
+export const SHARED_THRESHOLD = 3; // one card or device on this many Passes or more asks for a step-up
+export const DEMO = { merchant: 'inter-tickets', event: 'derby-2026-12-13', faceCents: 6000 } as const;
+export const TEST_CARDS = { maria: 'tok_mastercard', friend: 'tok_amex', tout: 'tok_visa' } as const;

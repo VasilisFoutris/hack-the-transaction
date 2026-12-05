@@ -1,0 +1,17 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+.netlify
+docs/hack/state.json
+.daedalus/node_modules/
+docs/pipeline/*
+!docs/pipeline/metrics.jsonl
+
+# Daedalus tooling stays on the owner's laptop
+.claude/
+.daedalus/
+CLAUDE.md
+AGENTS.md
+daedalus.yml

@@ -1,0 +1,64 @@
+import { useState } from 'react';
+import type { Decision, SignedMandate } from '../../../shared/types';
+import { Big, Failure, Panel, StepFrame, primaryButton } from '../../components/Shell';
+import { AnswerBadge } from '../../components/SimulatedBadge';
+import { Chat, MandateView } from '../agent-parts';
+import { STEPS } from '../steps';
+import { MARIA_PROMPT, errorText, post, signForAgent, useScene } from '../scene';
+
+
+type AgentAnswer = { reply: string; decision?: Decision };
+type Run =
+  | { phase: 'idle' }
+  | { phase: 'signing' | 'buying'; signed?: SignedMandate; valid?: boolean }
+  | { phase: 'done'; signed: SignedMandate; valid: boolean; answer: AgentAnswer; replayed: boolean; seed: boolean }
+  | { phase: 'failed'; message: string; signed?: SignedMandate; valid?: boolean };
+
+/** Step 3: Maria signs a mandate, her agent buys one more ticket inside it, her cap reads 2 of 2. */
+export function Step3() {
+  const scene = useScene(3);
+  const [run, setRun] = useState<Run>({ phase: 'idle' });
+  const maria = scene.phase === 'ready' ? scene.scene.maria : undefined;
+
+  const go = async () => {
+    if (!maria) return;
+    setRun({ phase: 'signing' });
+    let signed: SignedMandate | undefined;
+    let valid: boolean | undefined;
+    try {
+      ({ signed, valid } = await signForAgent(maria.passToken, maria.passId));
+      setRun({ phase: 'buying', signed, valid });
+      const { data, replayed, seed } = await post<AgentAnswer>('/api/agent', { prompt: MARIA_PROMPT, passToken: maria.passToken, signed });
+      setRun({ phase: 'done', signed, valid, answer: data, replayed, seed });
+    } catch (e) { setRun({ phase: 'failed', message: errorText(e), signed, valid }); }
+  };
+
+  const signed = run.phase === 'idle' ? null : run.signed ?? null;
+  const valid = run.phase === 'idle' ? null : run.valid ?? null;
+  const decision = run.phase === 'done' ? run.answer.decision : undefined;
+  const used = decision?.used ?? maria?.used ?? 1;
+  const seed = (scene.phase === 'ready' && scene.seed) || (run.phase === 'done' && run.seed);
+  const replayed = (scene.phase === 'ready' && scene.replayed) || (run.phase === 'done' && run.replayed);
+
+  return (
+    <StepFrame step={STEPS[2]} badge={<AnswerBadge replayed={replayed} seed={seed} />}>
+      <Panel title="The mandate Maria signs for her agent">
+        <MandateView maxPriceCents={8000} signed={signed} valid={valid} />
+      </Panel>
+      <Panel title="Her agent at the shop">
+        <Chat prompt={MARIA_PROMPT} reply={run.phase === 'done' ? run.answer.reply : run.phase === 'buying' ? 'Buying inside the mandate' : <span className="text-slate-400">Waiting for the signed mandate</span>} />
+      </Panel>
+      <Panel title="Maria's cap for the derby, her own purchases and her agents together">
+        <div className="flex items-baseline gap-6">
+          <Big testId="cap" tone={decision?.outcome === 'allowed' ? 'accent' : 'ink'}>{`${used} of ${maria?.cap ?? 2}`}</Big>
+          <span className="text-xl text-slate-600">{decision ? (decision.outcome === 'allowed' ? 'The agent bought 1 ticket. The cap is full.' : `The checkout said ${decision.outcome}: ${decision.reason}`) : 'Maria bought 1 ticket herself in step 2.'}</span>
+        </div>
+      </Panel>
+      {scene.phase === 'failed' && <Failure message={scene.message} />}
+      {run.phase === 'failed' && <Failure message={run.message} />}
+      {run.phase !== 'done' && <button type="button" data-testid="agent-run" className={primaryButton} disabled={!maria || run.phase === 'signing' || run.phase === 'buying'} onClick={go}>
+        {run.phase === 'signing' ? 'Signing' : run.phase === 'buying' ? 'The agent is buying' : 'Sign with passkey and send the agent'}
+      </button>}
+    </StepFrame>
+  );
+}

@@ -1,0 +1,78 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { AuditEvent } from '../../../shared/types';
+import { Big, Failure, Panel, Stat, StepFrame, primaryButton } from '../../components/Shell';
+import { AnswerBadge } from '../../components/SimulatedBadge';
+import { api } from '../../lib/api';
+import { STEPS } from '../steps';
+import { OUTCOME_WORDS, REASON_WORDS, errorText, useScene, type ToutSummary } from '../scene';
+
+type Audit = { items: AuditEvent[]; tout: ToutSummary | null };
+
+const time = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+/** Step 7: the whole story in three numbers and the audit log, with pseudonyms only. */
+export function Step7() {
+  const scene = useScene(7);
+  const [audit, setAudit] = useState<{ phase: 'loading' } | { phase: 'ready'; data: Audit } | { phase: 'failed'; message: string }>({ phase: 'loading' });
+
+  const load = useCallback(() => {
+    api<Audit>('/api/audit').then((r) => setAudit({ phase: 'ready', data: r.data }), (e: unknown) => setAudit({ phase: 'failed', message: errorText(e) }));
+  }, []);
+  useEffect(() => { if (scene.phase === 'ready') load(); }, [scene.phase, load]);
+
+  const story = scene.phase === 'ready' ? scene.scene : null;
+  const items = audit.phase === 'ready' ? audit.data.items : [];
+  const tout = (audit.phase === 'ready' ? audit.data.tout : null) ?? story?.tout ?? null;
+  const known = story !== null && audit.phase === 'ready';
+
+  return (
+    <StepFrame step={STEPS[6]} badge={scene.phase === 'ready' ? <AnswerBadge replayed={scene.replayed} seed={scene.seed} /> : null}>
+      <Panel title="The derby, start to finish">
+        <div className="grid grid-cols-3 gap-8">
+          <Stat label="tout tickets, without and with Cosign">
+            <Big testId="result-tout" size={64} tone="accent">{tout?.off !== undefined && tout.on !== undefined ? `${tout.off} → ${tout.on}` : '…'}</Big>
+          </Stat>
+          <Stat label="bought by Maria and her agent, one cap">
+            <Big testId="result-maria" size={64}>{story?.mariaBought !== undefined ? `${story.mariaBought} of ${story.maria?.cap ?? 2}` : '…'}</Big>
+          </Stat>
+          <Stat label="decisions in the audit log">
+            <Big testId="result-decisions" size={64}>{known ? items.length : '…'}</Big>
+          </Stat>
+        </div>
+      </Panel>
+      <Panel title="Audit log: what each shop decision was, with pseudonyms and never a name">
+        <table data-testid="audit-table" className="w-full text-left text-lg">
+          <thead className="border-b border-slate-200 text-base text-slate-500">
+            <tr>
+              <th className="py-2 pr-6 font-medium">Time</th>
+              <th className="py-2 pr-6 font-medium">Pseudonym</th>
+              <th className="py-2 pr-6 font-medium">Actor</th>
+              <th className="py-2 pr-6 font-medium">Outcome</th>
+              <th className="py-2 font-medium">Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((e, i) => (
+              <tr key={`${e.at}-${i}`} className="border-b border-slate-100 last:border-0">
+                <td className="py-2.5 pr-6 tabular-nums text-slate-600">{time(e.at)}</td>
+                <td className="py-2.5 pr-6 font-mono text-slate-900">{e.pseudonym || 'none'}</td>
+                <td className="py-2.5 pr-6">{e.kind === 'transfer' ? 'Transfer' : e.actor === 'agent' ? 'Agent' : 'Person'}</td>
+                <td className={`py-2.5 pr-6 font-semibold ${e.outcome === 'allowed' ? 'text-slate-900' : 'text-indigo-700'}`}>{OUTCOME_WORDS[e.outcome]}</td>
+                <td className="py-2.5 text-slate-600">{REASON_WORDS[e.reason]}</td>
+              </tr>
+            ))}
+            {known && items.length === 0 && (
+              <tr><td colSpan={5} className="py-3 text-slate-500">No decisions yet.</td></tr>
+            )}
+          </tbody>
+        </table>
+        <p className="mt-4 text-base text-slate-500">The tout runs in steps 1 and 5 are simulations with their own accounts, so only their totals appear here.</p>
+      </Panel>
+      {scene.phase === 'failed' && <Failure message={scene.message} />}
+      {audit.phase === 'failed' && <Failure message={audit.message} />}
+      <button type="button" data-testid="audit-run" className={primaryButton} disabled={scene.phase !== 'ready'} onClick={load}>
+        Reload the audit log
+      </button>
+    </StepFrame>
+  );
+}

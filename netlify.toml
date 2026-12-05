@@ -1,0 +1,8 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  # The recordings of the fallback helper ship with the functions.
+  included_files = ["demo/recordings/**"]

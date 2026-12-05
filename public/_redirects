@@ -1,0 +1,2 @@
+# Every page route serves the app; /api functions keep their own paths.
+/*  /index.html  200

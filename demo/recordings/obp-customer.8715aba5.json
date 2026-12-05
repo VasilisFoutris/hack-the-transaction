@@ -1,0 +1,23 @@
+{
+  "seed": true,
+  "bank_id": "test-bank",
+  "customer_id": "c0a5e5f2-3b7d-4c1e-9a62-5d8f1e7b2a90",
+  "customer_number": "8419573",
+  "legal_name": "Maria Rossi",
+  "mobile_phone_number": "+39 000 0000000",
+  "email": "",
+  "face_image": { "url": "", "date": "2026-12-05T10:30:00Z" },
+  "date_of_birth": "1994-03-12T00:00:00Z",
+  "relationship_status": "",
+  "dependants": 0,
+  "dob_of_dependants": [],
+  "credit_rating": { "rating": "", "source": "" },
+  "credit_limit": { "currency": "", "amount": "" },
+  "highest_education_attained": "",
+  "employment_status": "",
+  "kyc_status": false,
+  "last_ok_date": "2026-12-05T10:30:00Z",
+  "title": "",
+  "branch_id": "",
+  "name_suffix": ""
+}

@@ -1,0 +1,12 @@
+{
+  "seed": true,
+  "bank_id": "test-bank",
+  "customer_id": "c0a5e5f2-3b7d-4c1e-9a62-5d8f1e7b2a90",
+  "id": "cosign-doc-8715aba5",
+  "customer_number": "8419573",
+  "type": "identity_card",
+  "number": "CA12345AB",
+  "issue_date": "2020-01-01T00:00:00Z",
+  "issue_place": "IT",
+  "expiry_date": "2030-01-01T00:00:00Z"
+}

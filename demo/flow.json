@@ -1,0 +1,179 @@
+{
+  "steps": [
+    {
+      "id": "1",
+      "say": "Without Cosign, one tout with 34 accounts buys 68 derby tickets.",
+      "criterion": "Relevance",
+      "simulated": true,
+      "flow": [
+        {
+          "goto": "/problem"
+        },
+        {
+          "click": "[data-testid=tout-run]"
+        },
+        {
+          "expect": {
+            "selector": "[data-testid=tickets-total]",
+            "text": "68",
+            "exact": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "say": "Maria passes the bank check once, gets one Human Pass and buys one ticket. The shop sees only a pseudonym.",
+      "criterion": "Security and trust",
+      "simulated": true,
+      "replays": true,
+      "flow": [
+        {
+          "goto": "/pass"
+        },
+        {
+          "click": "[data-testid=pass-run]"
+        },
+        {
+          "expect": {
+            "selector": "[data-testid=pass-status]",
+            "text": "Active",
+            "exact": false
+          }
+        },
+        {
+          "expect": {
+            "selector": "[data-testid=merchant-view]",
+            "text": "Pseudonym",
+            "exact": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "say": "Maria signs a mandate with her passkey. Her agent buys one more ticket inside it. Her cap shows 2 of 2.",
+      "criterion": "Technical execution",
+      "simulated": true,
+      "replays": true,
+      "flow": [
+        {
+          "goto": "/agent"
+        },
+        {
+          "click": "[data-testid=agent-run]"
+        },
+        {
+          "expect": {
+            "selector": "[data-testid=cap]",
+            "text": "2 of 2",
+            "exact": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "say": "The agent tries a €120 ticket. That is over the mandate, so Maria gets an approval request.",
+      "criterion": "Security and trust",
+      "simulated": true,
+      "replays": true,
+      "flow": [
+        {
+          "goto": "/approval"
+        },
+        {
+          "click": "[data-testid=approval-run]"
+        },
+        {
+          "expect": {
+            "selector": "[data-testid=decision]",
+            "text": "Approval requested",
+            "exact": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "say": "The same tout with Cosign on: 34 accounts stop at 2 tickets. One card behind ten Passes is flagged.",
+      "criterion": "Impact and originality",
+      "simulated": true,
+      "flow": [
+        {
+          "goto": "/tout"
+        },
+        {
+          "click": "[data-testid=tout-run]"
+        },
+        {
+          "expect": {
+            "selector": "[data-testid=tout-tickets]",
+            "text": "2",
+            "exact": false
+          }
+        },
+        {
+          "expect": {
+            "selector": "[data-testid=card-flag]",
+            "text": "Flagged",
+            "exact": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "say": "Maria passes a ticket to a friend at face value. The friend's cap counts it.",
+      "criterion": "Security and trust",
+      "simulated": true,
+      "replays": true,
+      "flow": [
+        {
+          "goto": "/transfer"
+        },
+        {
+          "click": "[data-testid=transfer-run]"
+        },
+        {
+          "expect": {
+            "selector": "[data-testid=friend-cap]",
+            "text": "1 of 2",
+            "exact": false
+          }
+        },
+        {
+          "expect": {
+            "selector": "[data-testid=ticket-qr]"
+          }
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "say": "The result in numbers: tout 68 to 2, Maria 2 of 2, every decision in the audit log.",
+      "criterion": "Demo clarity",
+      "simulated": true,
+      "replays": true,
+      "flow": [
+        {
+          "goto": "/result"
+        },
+        {
+          "expect": {
+            "selector": "[data-testid=result-tout]",
+            "text": "68",
+            "exact": false
+          }
+        },
+        {
+          "expect": {
+            "selector": "[data-testid=result-maria]",
+            "text": "2 of 2",
+            "exact": false
+          }
+        }
+      ]
+    }
+  ]
+}
