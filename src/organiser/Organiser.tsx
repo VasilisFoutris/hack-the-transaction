@@ -71,7 +71,7 @@ export function Organiser({ go }: { go: (path: string) => void }) {
       <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-5 px-5 pt-6 pb-10 sm:px-10 sm:pt-8">
         <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:justify-between sm:gap-8">
           <div className="flex max-w-[980px] flex-col gap-3">
-            <h1 className="text-[26px] leading-[1.25] font-medium tracking-tight text-slate-900 sm:text-[36px] sm:leading-[1.2]">The organiser pays Cosign a small fee for each fair ticket.</h1>
+            <h1 className="text-[26px] leading-[1.25] font-medium tracking-tight text-slate-900 sm:text-[36px] sm:leading-[1.2]">The organiser pays Cosign a small fee for each fair ticket</h1>
             <p className="text-lg text-slate-600 sm:text-xl">Fans and shops pay nothing. The fee is €0.30 a ticket, or 1% of the face value when that is more.</p>
           </div>
           {replayed && <div className="shrink-0 sm:pt-2"><SimulatedBadge kind="replayed" /></div>}
@@ -110,7 +110,7 @@ export function Organiser({ go }: { go: (path: string) => void }) {
                 {billSentence(bill)} {blockedSentence(bill.blocked)} {chargeSentence(bill)}
               </p>
               <p className="text-base text-slate-500">
-                The bill covers {when(bill.period.from)} to {when(bill.period.to)}. It holds counts and amounts only, never who bought a ticket. Closing the derby again shows the same bill and charges nothing more.
+                The bill covers every sale up to {when(bill.period.to)}. It holds counts and amounts only, never who bought a ticket. Closing the derby again shows the same bill and charges nothing more.
               </p>
             </div>
           ) : (
