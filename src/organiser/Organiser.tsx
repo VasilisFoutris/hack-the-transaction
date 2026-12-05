@@ -2,12 +2,37 @@ import { useEffect, useState } from 'react';
 import type { Bill, EventRecord, Organiser as OrganiserRecord } from '../../shared/types';
 import { Big, Failure, Panel, primaryButton, secondaryButton } from '../components/Shell';
 import { SimulatedBadge } from '../components/SimulatedBadge';
+import { feeCents } from '../../server/billing/fee';
+import { DEMO, DEMO_ORGANISER } from '../../shared/types';
 import { api } from '../lib/api';
 import { errorText, type ScalperSummary } from '../steps/scene';
 
 type State = { organiser: OrganiserRecord; event: EventRecord; bill: Bill | null; scalper: ScalperSummary | null };
 
-const euro = (cents: number) => `€${(cents / 100).toFixed(2)}`;
+const euro = (cents: number) => `€${(cents / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/** Demo numbers for a full sale, from the demo's own rules: the 68-seat section of the scalper run and a 75,000-seat stadium. */
+const SECTION_SEATS = 68;
+const SCALPER_BLOCKED = 66;
+const STADIUM_SEATS = 75_000;
+const fee = (faceCents: number) => feeCents(faceCents, DEMO_ORGANISER.terms);
+const DEMO_ROWS = [
+  {
+    what: 'Section A, 68 seats at €60',
+    detail: `${SECTION_SEATS} fair tickets at ${euro(fee(DEMO.faceCents))}. The scalper's other ${SCALPER_BLOCKED} attempts were blocked and not billed.`,
+    totalCents: SECTION_SEATS * fee(DEMO.faceCents),
+  },
+  {
+    what: 'A full stadium, 75,000 seats at €60',
+    detail: `${euro(fee(DEMO.faceCents))} a ticket. Fans and shops still pay nothing.`,
+    totalCents: STADIUM_SEATS * fee(DEMO.faceCents),
+  },
+  {
+    what: 'The same stadium at €120 a seat',
+    detail: `${euro(fee(12_000))} a ticket, since 1% of the face value is more than €0.30.`,
+    totalCents: STADIUM_SEATS * fee(12_000),
+  },
+];
 const brandName = (brand: string) => (brand === 'visa' ? 'Visa' : brand.charAt(0).toUpperCase() + brand.slice(1));
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -122,6 +147,24 @@ export function Organiser({ go }: { go: (path: string) => void }) {
               <span className="text-base text-slate-600">In the scalper's simulated run, Cosign stopped {stopped} of {scalper?.off} tickets. They are not on the bill.</span>
             </div>
           )}
+        </Panel>
+
+        <Panel title="A sold-out derby, with demo numbers" testId="organiser-demo-panel">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <SimulatedBadge kind="simulated" />
+              <span className="text-base text-slate-600">The same fee rule applied to a full sale. These numbers come from the demo's rules, not from a real sale.</span>
+            </div>
+            <ul className="divide-y divide-slate-100">
+              {DEMO_ROWS.map((row) => (
+                <li key={row.what} data-testid="demo-bill-row" className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[minmax(0,300px)_minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-8">
+                  <span className="text-lg text-slate-900">{row.what}</span>
+                  <span className="text-base text-slate-600">{row.detail}</span>
+                  <span className="text-2xl font-medium tabular-nums text-slate-900 sm:text-right">{euro(row.totalCents)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </Panel>
 
         {failure && <Failure message={failure} />}
