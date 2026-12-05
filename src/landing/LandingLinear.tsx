@@ -30,7 +30,7 @@ const SEATS = Array.from({ length: 68 }, (_, i) => i);
 /** The seven demo steps as Maria's story. Paths match src/steps/steps.ts. */
 const STORY: { path: string; name: string; line: string }[] = [
   { path: '/problem', name: 'The problem', line: 'One scalper with 34 accounts buys all 68 derby tickets.' },
-  { path: '/pass', name: 'Human Pass', line: 'Maria checks once with her bank. The shop sees a pseudonym, never her name.' },
+  { path: '/pass', name: 'Human Pass', line: 'Maria checks once with her bank. The shop sees a code, never her name.' },
   { path: '/agent', name: 'Her agent', line: 'Maria signs an €80 limit with her passkey. Her agent buys her second ticket inside it.' },
   { path: '/approval', name: 'Approval', line: 'The agent finds a €120 ticket. That is over her limit, so it comes back to Maria.' },
   { path: '/scalper', name: 'The scalper again', line: 'Same 34 accounts with Cosign on. They stop at 2 tickets.' },
@@ -87,8 +87,8 @@ export function LandingLinear({ go }: { go: (to: string) => void }) {
               <p className="cl-eyebrow">Fair tickets when AI agents buy</p>
               <h1 className="cl-h1">Agents shop. Humans sign.</h1>
               <p className="cl-lead">
-                Cosign checks once with your bank that you are one real person. Every ticket shop then sees you as a
-                pseudonym and holds you to the same cap of 2 tickets per event. Your AI agent buys inside a limit you
+                Cosign checks once with your bank that you are one real person. Every ticket shop then sees a code
+                instead of your name and holds you to the same cap of 2 tickets per event. Your AI agent buys inside a limit you
                 signed. Anything above it comes back to you.
               </p>
               <div className="cl-actions">
