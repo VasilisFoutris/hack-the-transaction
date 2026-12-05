@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import { Shell } from './components/Shell';
+import { LandingLinear } from './landing/LandingLinear';
 import { Step1 } from './steps/1/Step';
 import { Step2 } from './steps/2/Step';
 import { Step3 } from './steps/3/Step';
@@ -18,8 +19,8 @@ const FIRST = STEPS[0].path;
 const CONSENT = '/cosign/authorize';
 const isCallback = (path: string) => /^\/shop\/[a-z-]+\/callback$/.test(path);
 
-/** A route this app knows, or the first step: "/" and anything unknown land on /problem. */
-const known = (path: string) => (stepAt(path) || path === CONSENT || isCallback(path) ? path : FIRST);
+/** Unknown paths fall back to the first demo step. */
+const known = (path: string) => (path === '/' || stepAt(path) || path === CONSENT || isCallback(path) ? path : FIRST);
 
 export function App() {
   const [path, setPath] = useState(() => known(window.location.pathname));
@@ -55,6 +56,7 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [step, go]);
 
+  if (path === '/') return <LandingLinear go={go} />;
   if (!step) return path === CONSENT ? <Consent /> : <ShopCallback path={path} go={go} />;
   const Screen = SCREENS[step.n];
   return (

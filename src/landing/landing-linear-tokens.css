@@ -1,0 +1,44 @@
+/*
+ * Cosign Editorial White Design Tokens
+ * Font: Inter Variable (matching openbot.run)
+ * Primary: #0A5DFE on pure white #ffffff
+ * Scoped to .cosign-linear-landing so existing Cosign demo steps remain untouched.
+ */
+
+.cosign-linear-landing {
+  --cl-bg: #ffffff;
+  --cl-bg-soft: #f8f9fb;
+  --cl-surface: #ffffff;
+  --cl-border: #eaedf2;
+  --cl-border-strong: #d7dde8;
+
+  --cl-primary: #0a5dfe;
+  --cl-primary-hover: #084dd4;
+  --cl-primary-tint: rgba(10, 93, 254, 0.08);
+  --cl-primary-ring: rgba(10, 93, 254, 0.22);
+
+  --cl-ink: #111318;
+  --cl-ink-muted: #5c6370;
+  --cl-ink-soft: #8b93a1;
+
+  --cl-red: #e5484d;
+  --cl-red-soft: rgba(229, 72, 77, 0.12);
+  --cl-green: #16a34a;
+  --cl-green-soft: rgba(22, 163, 74, 0.1);
+
+  --cl-font: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --cl-shadow-float: 0 24px 60px rgba(17, 19, 24, 0.08), 0 2px 8px rgba(17, 19, 24, 0.04);
+  --cl-shadow-soft: 0 8px 24px rgba(17, 19, 24, 0.05);
+
+  --cl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  background-color: var(--cl-bg);
+  color: var(--cl-ink);
+  font-family: var(--cl-font);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overflow-x: clip;
+}
