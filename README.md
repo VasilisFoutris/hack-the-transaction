@@ -32,7 +32,7 @@ Copy `.env.example` to `.env` to add keys. The file is ignored by git. Only test
 
 ## How it works
 
-- **Human Pass** (`server/identity/`): the bank check runs on the Open Bank Project sandbox (customer, KYC document, KYC check, KYC status). The person key is an HMAC of the identity document, so the same person always gets the same key. A new Pass revokes the old one.
+- **Human Pass** (`server/identity/`): the bank check runs on the Open Bank Project sandbox. The person logs in to their bank. The bank then shows the account they hold there. The person key is an HMAC of the identity document, so the same person always gets the same key. A new Pass revokes the old one.
 - **Checkout** (`server/checkout/decide.ts`): checks the Pass, the agent's signed mandate, the cap per person and event, then card and device risk. Only then does it charge. Every decision goes to the audit log with a pseudonym and no name.
 - **Pseudonyms**: an HMAC of the person key, the shop and the event. Two shops never see the same value for one person.
 - **Mandates** (`server/checkout/signature.ts`, `src/lib/passkey.ts`): signed with a passkey through WebAuthn. A browser with no passkey signs with a software key and the page says so.
@@ -55,7 +55,7 @@ Every call to the Open Bank Project, Stripe and Claude goes through `server/fall
 - Payments run on Stripe test mode with test cards. No money moves.
 - The agent, unless an Anthropic API key is set.
 - The passkey on any browser without one, where a software key signs.
-- The Open Bank Project check, unless the sandbox user has the roles to create customers and KYC records.
+- In the bank check, one Open Bank Project sandbox user stands in for Maria.
 
 ## Prepared before the event
 

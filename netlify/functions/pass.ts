@@ -51,12 +51,12 @@ async function enrol(body: Record<string, unknown>) {
   const store = getStore();
   const key = personKey({ country, docType, docNumber }, process.env.PERSON_KEY_SECRET ?? '');
   const obp = await obpVerify({ name, country, docType, docNumber, birthDate }, { ...obpEnvFrom(), store, personKey: key });
-  if (obp.kycStatus !== 'verified') return bad('the bank did not verify this document');
+  if (obp.status !== 'verified') return bad('the bank did not confirm an account for this person');
 
   const claims: Claims = { unique: true, over18: ageOn(birthDate, new Date()) >= 18, country: country.toUpperCase() };
   const pass = await issuePass(store, key, claims);
   const passToken = await signPassToken(pass, process.env.PASS_TOKEN_SECRET ?? '');
-  return json({ pass: publicPass(pass), passToken, obp: { customerId: obp.customerId, kycStatus: obp.kycStatus }, replayed: obp.replayed, seed: obp.seed });
+  return json({ pass: publicPass(pass), passToken, obp: { accountId: obp.accountId, bankId: obp.bankId, status: obp.status }, replayed: obp.replayed, seed: obp.seed });
 }
 
 export default async (req: Request) => {

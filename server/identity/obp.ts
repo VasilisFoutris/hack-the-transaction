@@ -2,19 +2,19 @@ import { keyOf, withFallback } from '../fallback';
 import type { Store } from '../store';
 
 /**
- * The Open Bank Project side of enrolment: the bank creates Maria as a customer and records a KYC
- * document, a KYC check and a KYC status for her. Endpoints, bodies and roles are in
- * docs/hack/obp-notes.md.
+ * The Open Bank Project side of enrolment: the person logs in to their bank and the bank shows
+ * that they hold an account there. A sandbox user needs no role for this: it opens its own account
+ * at an existing bank the first time and finds it after that. Endpoints are in docs/hack/obp-notes.md.
  */
 
 /** The STABLE version on the sandbox on 5 December 2026. v6.0.0 is DRAFT. */
 export const OBP_VERSION = 'v5.1.0';
 export const DEFAULT_BASE_URL = 'https://apisandbox.openbankproject.com';
-/** A bank that exists on the sandbox. Set OBP_BANK_ID to the bank where the user holds the roles. */
+/** A bank that exists on the sandbox. Any bank works: a user opens its own account without a role. */
 export const DEFAULT_BANK_ID = 'test-bank';
 
 /** The recording names, in call order. Each recording is demo/recordings/<name>.<obpKey>.json. */
-export const OBP_CALLS = ['obp-login', 'obp-customer', 'obp-kyc-document', 'obp-kyc-check', 'obp-kyc-status'] as const;
+export const OBP_CALLS = ['obp-login', 'obp-account', 'obp-account-check'] as const;
 
 export type ObpInput = {
   name: string;
@@ -23,9 +23,6 @@ export type ObpInput = {
   docNumber: string;
   /** YYYY-MM-DD */
   birthDate: string;
-  /** The demo form does not ask for these. Defaults: 2020-01-01 and 2030-01-01. */
-  issueDate?: string;
-  expiryDate?: string;
 };
 
 export type ObpEnv = {
@@ -46,8 +43,10 @@ export type ObpEnv = {
 };
 
 export type ObpResult = {
-  customerId: string;
-  kycStatus: 'verified' | 'not_verified';
+  /** The person's account at the bank, opened by Cosign's first enrolment and found after that. */
+  accountId: string;
+  bankId: string;
+  status: 'verified' | 'not_verified';
   /** At least one call answered from a recording. */
   replayed: boolean;
   /** At least one of those recordings was written by hand. */
@@ -78,16 +77,6 @@ export function obpKey(input: { country: string; docType: string; docNumber: str
   return keyOf({ country: norm(input.country), docType: norm(input.docType), docNumber: norm(input.docNumber).replace(/[\s-]+/g, '') });
 }
 
-/** OBP keeps KYC document types as free text; ours are short codes. */
-const DOC_TYPES: Record<string, string> = { ID: 'identity_card', PASSPORT: 'passport', DRIVING_LICENCE: 'driving_licence' };
-
-/** A placeholder: createCustomer requires a mobile number and Cosign never asks for one. */
-const NO_PHONE = '+39 000 0000000';
-
-/** OBP v5.x reads dates as yyyy-MM-ddTHH:mm:ssZ, without milliseconds. */
-const obpDate = (d: Date) => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
-const dayToObp = (day: string) => `${day.trim().slice(0, 10)}T00:00:00Z`;
-
 function baseOf(url: string): string {
   return url.trim().replace(/\/+$/, '').replace(/\/obp\/v\d+(\.\d+)*$/, '');
 }
@@ -116,26 +105,31 @@ const str = (v: unknown, what: string): string => {
   return v;
 };
 
+/** The label of the person's account: one per document, so a second enrolment finds the first. */
+export const accountLabel = (key: string) => `Cosign ${key}`;
+
 /**
- * Verifies a person at the bank: DirectLogin, create customer, add KYC document, KYC check and
- * KYC status, each through withFallback('obp-<call>', ..., { key: obpKey(input) }). Once one call
- * answers from a recording, the calls after it answer from theirs without calling OBP, so a
- * customer id from a recording never meets a live KYC call. With no recording to fall back on, the
- * first error is thrown.
+ * Verifies a person at the bank: DirectLogin, then find or open the person's own account at the
+ * bank, then read that account back as the logged in user. Each call runs through
+ * withFallback('obp-<call>', ..., { key: obpKey(input) }). Once one call answers from a recording,
+ * the calls after it answer from theirs without calling OBP, so an account id from a recording
+ * never meets a live check. With no recording to fall back on, the first error is thrown.
  */
 export async function obpVerify(input: ObpInput, env: ObpEnv): Promise<ObpResult> {
-  const cacheKey = env.store && env.personKey ? `obp/${env.personKey}` : null;
+  const cacheKey = env.store && env.personKey ? `obp-account/${env.personKey}` : null;
   if (cacheKey) {
     const seen = await env.store!.get<Omit<ObpResult, 'cached'>>(cacheKey);
     if (seen) return { ...seen, cached: true };
   }
 
   const fetchFn = env.fetch ?? fetch;
-  const now = env.now ?? (() => new Date());
   const base = baseOf(env.baseUrl || DEFAULT_BASE_URL);
-  const bank = encodeURIComponent(env.bankId || DEFAULT_BANK_ID);
+  const bankId = env.bankId || DEFAULT_BANK_ID;
+  const bank = encodeURIComponent(bankId);
   const key = obpKey(input);
+  const label = accountLabel(key);
   const opts = { key, dir: env.dir, timeoutMs: env.timeoutMs ?? 5000 };
+  const v = `${base}/obp/${OBP_VERSION}`;
 
   let replayed = false;
   let seed = false;
@@ -160,52 +154,33 @@ export async function obpVerify(input: ObpInput, env: ObpEnv): Promise<ObpResult
     return { loggedIn: true };
   });
   const bearer = () => `token="${token}"`;
-  const customers = `${base}/obp/${OBP_VERSION}/banks/${bank}/customers`;
 
-  const customer = await step('obp-customer', () =>
-    call(fetchFn, 'create customer', customers, 'POST', bearer(), {
-      legal_name: input.name.trim(),
-      mobile_phone_number: NO_PHONE,
-      date_of_birth: dayToObp(input.birthDate),
-      kyc_status: false,
-    }),
-  );
-  const customerId = str(customer.customer_id, 'customer_id');
-  const customerNumber = str(customer.customer_number, 'customer_number');
-  const at = `${customers}/${encodeURIComponent(customerId)}`;
+  // Only the account id, bank and label are kept: the user's own id never reaches a recording.
+  const account = await step('obp-account', async () => {
+    const mine = await call(fetchFn, 'list my accounts', `${v}/my/accounts`, 'GET', bearer());
+    const list = Array.isArray(mine.accounts) ? (mine.accounts as Json[]) : [];
+    const found = list.find((a) => a.bank_id === bankId && a.label === label);
+    if (found) return { account_id: str(found.id, 'account id'), bank_id: bankId, label, opened: false };
+    const me = await call(fetchFn, 'current user', `${v}/users/current`, 'GET', bearer());
+    const made = await call(fetchFn, 'open account', `${v}/banks/${bank}/accounts`, 'POST', bearer(), {
+      user_id: str(me.user_id, 'user_id'),
+      label,
+      product_code: '1',
+      balance: { currency: 'EUR', amount: '0' },
+      branch_id: '',
+      account_routings: [],
+    });
+    return { account_id: str(made.account_id, 'account_id'), bank_id: bankId, label, opened: true };
+  });
+  const accountId = str(account.account_id, 'account_id');
 
-  await step('obp-kyc-document', () =>
-    call(fetchFn, 'add KYC document', `${at}/kyc_documents/cosign-doc-${key}`, 'PUT', bearer(), {
-      customer_number: customerNumber,
-      type: DOC_TYPES[norm(input.docType)] ?? input.docType.trim().toLowerCase(),
-      number: norm(input.docNumber).replace(/[\s-]+/g, ''),
-      issue_date: dayToObp(input.issueDate ?? '2020-01-01'),
-      issue_place: norm(input.country),
-      expiry_date: dayToObp(input.expiryDate ?? '2030-01-01'),
-    }),
-  );
+  const check = await step('obp-account-check', async () => {
+    const got = await call(fetchFn, 'read account', `${v}/my/banks/${bank}/accounts/${encodeURIComponent(accountId)}/account`, 'GET', bearer());
+    return { id: got.id, bank_id: got.bank_id, label: got.label };
+  });
 
-  await step('obp-kyc-check', () =>
-    call(fetchFn, 'add KYC check', `${at}/kyc_check/cosign-check-${key}`, 'PUT', bearer(), {
-      customer_number: customerNumber,
-      date: obpDate(now()),
-      how: 'ONLINE_DOCUMENT_CHECK',
-      staff_user_id: 'cosign',
-      staff_name: 'Cosign issuer',
-      satisfied: true,
-      comments: 'Identity document checked at enrolment for a Cosign Human Pass',
-    }),
-  );
-
-  const status = await step('obp-kyc-status', () =>
-    call(fetchFn, 'add KYC status', `${at}/kyc_statuses`, 'PUT', bearer(), {
-      customer_number: customerNumber,
-      ok: true,
-      date: obpDate(now()),
-    }),
-  );
-
-  const result = { customerId, kycStatus: status.ok === true ? 'verified' as const : 'not_verified' as const, replayed, seed };
+  const status = check.id === accountId && check.bank_id === bankId ? 'verified' as const : 'not_verified' as const;
+  const result = { accountId, bankId, status, replayed, seed };
   if (cacheKey) await env.store!.set(cacheKey, result);
   return { ...result, cached: false };
 }

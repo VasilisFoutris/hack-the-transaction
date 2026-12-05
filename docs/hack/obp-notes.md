@@ -1,5 +1,15 @@
 # Open Bank Project notes (task 3)
 
+## Change on 5 December, 11:00
+
+The organisers gave no roles: teams work with what a plain sandbox user can do. Such a user cannot create customers or KYC records, but it can open its own account at an existing bank. So the bank check is now three calls, all live on `test-bank`:
+
+1. `POST /my/logins/direct`
+2. `GET /obp/v5.1.0/my/accounts`, then the account labelled `Cosign <obpKey>`. The first time, `GET /obp/v5.1.0/users/current` and `POST /obp/v5.1.0/banks/test-bank/accounts` open it.
+3. `GET /obp/v5.1.0/my/banks/test-bank/accounts/ACCOUNT_ID/account` reads it back.
+
+The recordings are `obp-login`, `obp-account` and `obp-account-check`. The sections below describe the KYC route we planned first.
+
 Researched on 5 December 2026 from the sandbox itself: the resource docs (`GET /obp/v5.1.0/resource-docs/v5.1.0/obp` and the v6.0.0 ones), the glossary (`GET /obp/v5.1.0/api/glossary`) and the DirectLogin source in `OpenBankProject/OBP-API`. Every path below was probed on the sandbox with a bogus token and answered "not logged in", not 404.
 
 Code: `server/identity/obp.ts`, tests in `server/identity/obp.test.ts`, seeds in `demo/recordings/obp-*.8715aba5.json`.

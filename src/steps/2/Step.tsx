@@ -6,7 +6,7 @@ import { STEPS } from '../steps';
 import { MARIA_DOC, MARIA_PAYS, PURCHASE, errorText, euros, post, useScene } from '../scene';
 import { DEMO } from '../../../shared/types';
 
-type Enrolled = { pass: Omit<Pass, 'personKey'>; passToken: string; obp: { customerId: string; kycStatus: string } };
+type Enrolled = { pass: Omit<Pass, 'personKey'>; passToken: string; obp: { accountId: string; bankId: string; status: string } };
 type Done = { enrolled: Enrolled; decision: Decision; replayed: boolean; seed: boolean; bank: 'live' | 'replayed' | 'simulated' };
 
 /** Step 2: Maria enrols once at the bank, gets her Human Pass and buys one ticket. The shop sees a pseudonym. */
@@ -40,7 +40,7 @@ export function Step2() {
         </div>
       </Panel>
 
-      <Panel title="Human Pass" aside={done ? <span className="text-lg text-slate-500">Bank check: KYC {done.enrolled.obp.kycStatus}{done.bank === 'live' ? '' : ` (${done.bank})`}</span> : null}>
+      <Panel title="Human Pass" aside={done ? <span className="text-lg text-slate-500">Bank check: account {done.enrolled.obp.status} at {done.enrolled.obp.bankId}{done.bank === 'live' ? '' : ` (${done.bank})`}</span> : null}>
         <div className="flex items-center gap-10">
           <Big testId="pass-status" tone={done ? 'accent' : 'muted'}>{done ? (done.enrolled.pass.status === 'active' ? 'Active' : 'Revoked') : 'Not issued'}</Big>
           {claims && (
