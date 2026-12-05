@@ -69,7 +69,10 @@ export function Step4() {
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
             <Big tone="muted">€120</Big>
-            <Big testId="decision" tone={decision ? 'ink' : 'muted'}>{decision ? OUTCOME_WORDS[decision.outcome] : 'Not asked yet'}</Big>
+            <Big testId="decision" tone={decision ? 'ink' : 'muted'}>{!decision ? 'Not asked yet'
+              : answer.phase === 'bought' && answer.decision.outcome === 'allowed' ? 'Approved and bought'
+              : answer.phase === 'declined' ? 'Declined'
+              : OUTCOME_WORDS[decision.outcome]}</Big>
           </div>
           {asked && answer.phase === 'none' && (
             <div className="flex flex-wrap items-center gap-3">

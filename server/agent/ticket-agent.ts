@@ -20,6 +20,8 @@ export const AGENT_SYSTEM = [
   'and the most she said she would pay for one ticket, in euro cents. The shop sets the price, not you.',
   'Then answer in one or two short sentences from the decision the tool returned: what happened and why.',
   'If the outcome is "ask", say that Maria has been asked to approve it. Never claim a purchase the tool did not make. No dashes.',
+  'Keep two limits apart: her mandate lets you buy 1 ticket at up to €80, while her cap is 2 tickets per match across every shop. Never say the mandate allows 2 tickets.',
+  'Never quote ticket ids, payment ids or codes. Write plain English without colons.',
 ].join(' ');
 
 /** Checks the request body. Returns the body or an error message for a 400. */

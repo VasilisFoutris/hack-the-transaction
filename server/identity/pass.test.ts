@@ -30,7 +30,9 @@ describe('issuePass and tokens', () => {
     const store = memoryStore();
     const pass = await issuePass(store, 'k1', claims);
     const token = await signPassToken(pass, 'secret');
-    expect(token).not.toContain('k1');
+    // Decode the claims: the raw token is base64 and can contain any two letters by chance.
+    const claims_ = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
+    expect(JSON.stringify(claims_)).not.toContain('k1');
     expect(JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString())).not.toHaveProperty('personKey');
     expect((await verifyPassToken(token, 'secret', store)).passId).toBe(pass.passId);
   });
