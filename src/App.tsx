@@ -9,6 +9,7 @@ import { Step5 } from './steps/5/Step';
 import { Step6 } from './steps/6/Step';
 import { Step7 } from './steps/7/Step';
 import { STEPS, stepAt } from './steps/steps';
+import { Organiser } from './organiser/Organiser';
 import { Consent } from './signin/Consent';
 import { ShopCallback } from './signin/ShopCallback';
 
@@ -18,9 +19,11 @@ const FIRST = STEPS[0].path;
 /** Sign in with Cosign: Cosign's consent page and the demo shops' callbacks, outside the seven steps. */
 const CONSENT = '/cosign/authorize';
 const isCallback = (path: string) => /^\/shop\/[a-z-]+\/callback$/.test(path);
+/** The organiser's registration and bill, reached from step 7, outside the seven steps. */
+const ORGANISER = '/organiser';
 
 /** Unknown paths fall back to the first demo step. */
-const known = (path: string) => (path === '/' || stepAt(path) || path === CONSENT || isCallback(path) ? path : FIRST);
+const known = (path: string) => (path === '/' || stepAt(path) || path === CONSENT || path === ORGANISER || isCallback(path) ? path : FIRST);
 
 export function App() {
   const [path, setPath] = useState(() => known(window.location.pathname));
@@ -57,6 +60,7 @@ export function App() {
   }, [step, go]);
 
   if (path === '/') return <LandingLinear go={go} />;
+  if (path === ORGANISER) return <Organiser go={go} />;
   if (!step) return path === CONSENT ? <Consent /> : <ShopCallback path={path} go={go} />;
   const Screen = SCREENS[step.n];
   return (
