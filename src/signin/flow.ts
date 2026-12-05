@@ -49,8 +49,8 @@ export async function startSignIn(clientId: string): Promise<void> {
 export async function finishSignIn(clientId: string, params: URLSearchParams): Promise<ShopView> {
   const pending = read<Pending>(pendingKey(clientId));
   write(pendingKey(clientId), null);
-  if (params.get('error')) throw new Error('You did not sign in. The shop got nothing.');
-  if (!pending || params.get('state') !== pending.state) throw new Error('You did not start signing in from this page. Start again from step 2.');
+  if (params.get('error')) throw new Error('You did not sign in, so the shop got nothing.');
+  if (!pending || params.get('state') !== pending.state) throw new Error('Signing in did not start on this page, so start again from step 2.');
   const res = await fetch('/api/shop/callback', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

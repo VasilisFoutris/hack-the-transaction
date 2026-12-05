@@ -4,7 +4,7 @@ import { Big, Failure, Panel, StepFrame, cosignButton, secondaryButton } from '.
 import { AnswerBadge } from '../../components/SimulatedBadge';
 import { Chat, MandateView } from '../agent-parts';
 import { STEPS } from '../steps';
-import { MARIA_PAYS, OUTCOME_WORDS, PURCHASE, UPGRADE_PROMPT, decisionText, errorText, post, signForAgent, useScene } from '../scene';
+import { MARIA_PAYS, OUTCOME_WORDS, PURCHASE, UPGRADE_PROMPT, errorText, whyNot, post, signForAgent, useScene } from '../scene';
 
 const PRICE = 12000;
 
@@ -59,7 +59,7 @@ export function Step4() {
 
   return (
     <StepFrame step={STEPS[3]} badge={<AnswerBadge replayed={replayed} seed={seed} />}>
-      <Panel title="Her mandate: the same €80 limit as before">
+      <Panel title="Her mandate, with the same €80 limit">
         <MandateView maxPriceCents={8000} signed={signed} valid={valid} holding={holding} />
       </Panel>
       <Panel title="Her agent at the shop">
@@ -80,11 +80,11 @@ export function Step4() {
           )}
         </div>
         <p className="mt-4 text-lg text-slate-600 sm:text-xl">
-          {answer.phase === 'declined' ? 'Maria declined. Nothing was bought and nothing was charged.'
-            : answer.phase === 'buying' ? 'Maria approved. Buying the seat.'
-            : answer.phase === 'bought' ? (answer.decision.outcome === 'allowed' ? `Maria approved and bought it herself. Her cap is ${answer.decision.used} of ${answer.decision.cap}.` : `Maria approved. The checkout did not allow it. ${decisionText(answer.decision)}`)
-            : asked ? '€120 is over the €80 Maria signed for. The agent cannot buy it on its own. Nothing was charged.'
-            : decision ? `The agent did not buy. ${decisionText(decision)}`
+          {answer.phase === 'declined' ? 'Maria declined, so nothing was bought or charged.'
+            : answer.phase === 'buying' ? 'Maria approved and the seat is being bought.'
+            : answer.phase === 'bought' ? (answer.decision.outcome === 'allowed' ? `Maria approved and bought it herself, so her cap is now ${answer.decision.used} of ${answer.decision.cap}.` : `Maria approved, but ${whyNot('her purchase', answer.decision)}`)
+            : asked ? '€120 is over the €80 Maria signed for, so the agent cannot buy it on its own and nothing was charged.'
+            : decision ? whyNot('The agent', decision)
             : 'The agent buys only what Maria signed for.'}
         </p>
       </Panel>

@@ -51,7 +51,7 @@ export function ShopCallback({ path, go }: { path: string; go: (to: string) => v
 
   return (
     <Plain brand={<span>{client?.name ?? 'Shop'}</span>}>
-      <h1 data-testid="shop-title" className="text-[26px] leading-[1.25] sm:text-[36px] sm:leading-[1.2] font-semibold tracking-tight text-slate-900">
+      <h1 data-testid="shop-title" className="text-[26px] leading-[1.25] sm:text-[36px] sm:leading-[1.2] font-medium tracking-tight text-slate-900">
         {done ? `Signed in to ${client?.name} with Cosign` : state.at === 'loading' ? 'Signing you in' : 'Not signed in'}
       </h1>
       {state.at === 'failed' && <Failure message={state.message} />}
@@ -59,7 +59,7 @@ export function ShopCallback({ path, go }: { path: string; go: (to: string) => v
       {done && otherView && otherView.sub !== done.sub && (
         <>
           <Seen shop={other.name} view={otherView} testId="shop-other" />
-          <p data-testid="shop-compare" className="text-lg font-semibold sm:text-xl text-slate-900">Same person, two shops, two codes. The shops cannot link them.</p>
+          <p data-testid="shop-compare" className="text-lg font-semibold sm:text-xl text-slate-900">The same person gets two codes at two shops, so the shops cannot link them.</p>
         </>
       )}
       <div className="flex flex-wrap items-center gap-4">

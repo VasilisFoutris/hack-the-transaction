@@ -3,7 +3,7 @@ import type { Decision, Pass } from '../../../shared/types';
 import { Big, Failure, Field, Panel, StepFrame, cosignButton, secondaryButton } from '../../components/Shell';
 import { AnswerBadge } from '../../components/SimulatedBadge';
 import { STEPS } from '../steps';
-import { MARIA_DOC, MARIA_PAYS, PURCHASE, decisionText, errorText, euros, post, useScene } from '../scene';
+import { MARIA_DOC, MARIA_PAYS, PURCHASE, errorText, whyNot, euros, post, useScene } from '../scene';
 import { DEMO } from '../../../shared/types';
 import { saveShopView, saveWallet, startSignIn } from '../../signin/flow';
 
@@ -82,13 +82,13 @@ export function Step2() {
           <button type="button" data-testid="signin-cosign" className={secondaryButton} disabled={signingIn} onClick={signIn}>
             Sign in to Inter Tickets with Cosign
           </button>
-          <span className="text-lg text-slate-600">The shop learns her code and that she is a verified person. Never her name.</span>
+          <span className="text-lg text-slate-600">The shop learns her code and that she is verified, but never her name.</span>
         </div>
       )}
 
       {scene.phase === 'failed' && <Failure message={scene.message} />}
       {run.phase === 'failed' && <Failure message={run.message} />}
-      {done && done.decision.outcome !== 'allowed' && <Failure message={`The checkout did not allow it. ${decisionText(done.decision)}`} />}
+      {done && done.decision.outcome !== 'allowed' && <Failure message={whyNot('Her purchase', done.decision)} />}
       {!done && <button type="button" data-testid="pass-run" className={cosignButton} disabled={scene.phase !== 'ready' || run.phase === 'running'} onClick={go}>
         {run.phase === 'running' ? 'Checking with her bank' : `Check with her bank and buy one ticket for ${euros(DEMO.faceCents)}`}
       </button>}

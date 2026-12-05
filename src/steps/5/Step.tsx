@@ -43,7 +43,7 @@ export function Step5() {
           <Stat label="sent to an extra check instead"><Big tone={ring ? 'ink' : 'muted'}>{ring ? ring.flagged : 0}</Big></Stat>
         </div>
         <p className="mt-5 text-lg text-slate-600 sm:text-xl">
-          {done ? 'Stripe gives each card one fingerprint. From the 4th Pass on, every payment with that card needs an extra check.' : 'Each bought identity costs a real bank check. The card gives the ring away.'}
+          {done ? 'Stripe gives each card one fingerprint. From the 4th Pass on, every payment with that card needs an extra check.' : 'Every bought identity still has to pass a real bank check, while the shared card gives the ring away.'}
         </p>
       </Panel>
       {scene.phase === 'failed' && <Failure message={scene.message} />}

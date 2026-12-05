@@ -55,7 +55,7 @@ export function StepFrame({ step, badge, children }: { step: Step; badge?: React
   return (
     <section className="flex flex-col gap-5">
       <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:justify-between sm:gap-8">
-        <h1 className="max-w-[980px] text-[26px] leading-[1.25] font-semibold tracking-tight text-slate-900 sm:text-[36px] sm:leading-[1.2]">{step.say}</h1>
+        <h1 className="max-w-[980px] text-[26px] leading-[1.25] font-medium tracking-tight text-slate-900 sm:text-[36px] sm:leading-[1.2]">{step.say}</h1>
         {badge && <div className="shrink-0 sm:pt-2">{badge}</div>}
       </div>
       {children}
@@ -79,7 +79,7 @@ export function Panel({ title, testId, children, aside, brand }: { title: string
 export function Big({ testId, children, size = 48, tone = 'ink' }: { testId?: string; children: ReactNode; size?: 48 | 64; tone?: 'ink' | 'accent' | 'muted' }) {
   const color = tone === 'accent' ? 'text-brand-ink' : tone === 'muted' ? 'text-slate-400' : 'text-slate-900';
   return (
-    <span data-testid={testId} className={`font-semibold tabular-nums leading-none tracking-tight ${color} ${size === 64 ? 'text-[44px] sm:text-[64px]' : 'text-[36px] sm:text-[48px]'}`}>
+    <span data-testid={testId} className={`font-medium tabular-nums leading-none tracking-tight ${color} ${size === 64 ? 'text-[44px] sm:text-[64px]' : 'text-[36px] sm:text-[48px]'}`}>
       {children}
     </span>
   );

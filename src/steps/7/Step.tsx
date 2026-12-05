@@ -40,7 +40,7 @@ export function Step7() {
           </Stat>
         </div>
       </Panel>
-      <Panel title="Audit log of every checkout decision. Shops see a code, never a name.">
+      <Panel title="Every checkout decision, logged with a code in place of a name">
         <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
         <table data-testid="audit-table" className="w-full min-w-[560px] text-left text-base sm:text-lg">
           <thead className="border-b border-slate-200 text-base text-slate-500">

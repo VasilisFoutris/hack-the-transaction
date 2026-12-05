@@ -5,7 +5,7 @@ import { DEMO } from '../../../shared/types';
 import { Big, Failure, Panel, StepFrame, cosignButton } from '../../components/Shell';
 import { AnswerBadge, SimulatedBadge } from '../../components/SimulatedBadge';
 import { STEPS } from '../steps';
-import { FRIEND_NAME, OUTCOME_WORDS, REASON_WORDS, errorText, euros, post, signAcceptance, useScene } from '../scene';
+import { FRIEND_NAME, OUTCOME_WORDS, errorText, whyNot, euros, post, signAcceptance, useScene } from '../scene';
 
 /** Step 6: Maria passes one ticket to Luca at face value. It counts against Luca's cap. */
 export function Step6() {
@@ -66,7 +66,7 @@ export function Step6() {
         </div>
         <p className="mt-6 text-lg text-slate-600 sm:text-xl">
           {decision
-            ? moved ? `${OUTCOME_WORDS.allowed}. The ticket is now on ${FRIEND_NAME}'s Pass and counts against his cap. A price above face value is refused.` : `${OUTCOME_WORDS[decision.outcome]}: ${REASON_WORDS[decision.reason]}.`
+            ? moved ? `${OUTCOME_WORDS.allowed}. The ticket is now on ${FRIEND_NAME}'s Pass and counts against his cap, while a price above face value would be refused.` : whyNot('The transfer', decision)
             : `${FRIEND_NAME} has his own Human Pass. Caps follow whoever holds the tickets, so a ticket passed on still counts once.`}
         </p>
       </Panel>

@@ -2,8 +2,10 @@ import '@fontsource-variable/inter';
 import './landing-linear-tokens.css';
 import './landing-linear.css';
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { Ecosystem } from './Ecosystem';
 import { MARIA_SEATS, RANK, SEAT_COUNT, Stand, type SeatState } from './Stand';
+import { useFirstView } from './useFirstView';
 
 interface RouteLinkProps {
   to: string;
@@ -28,32 +30,6 @@ function RouteLink({ to, go, className, children }: RouteLinkProps) {
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
-
-/** Runs `fn` once, the first time `ref` scrolls into view. */
-function useFirstView(ref: RefObject<HTMLElement | null>, fn: () => void) {
-  const done = useRef(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || done.current) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      done.current = true;
-      fn();
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting) && !done.current) {
-          done.current = true;
-          io.disconnect();
-          fn();
-        }
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ref, fn]);
 }
 
 /* ---------- The stand: the scalper empties section A, then Cosign gives it back ---------- */
@@ -171,15 +147,15 @@ function StandStage() {
             <p className="cl-stand-line">
               <span className="cl-stand-big is-good">2</span>
               <span>
-                seats go to the scalper. The other 66 go to fans. Two of them are Maria's. His 34 accounts belong to one
-                person, so they share one cap.
+                seats go to the scalper, because his 34 accounts belong to one person with one cap. The other 66 go to
+                fans, Maria among them.
               </span>
             </p>
           ) : (
             <p className="cl-stand-line">
               <span className="cl-stand-big is-bad">{phase === 'idle' ? 0 : sold}</span>
               <span>
-                of 68 seats sold to one scalper in 2 seconds. He runs 34 accounts with 2 tickets each. Every shop sees 34
+                of 68 seats sold in 2 seconds to one scalper, who runs 34 accounts that every shop takes for 34
                 different buyers.
               </span>
             </p>
@@ -241,7 +217,7 @@ const SCENARIOS: Scenario[] = [
     label: 'Scalper, a third ticket',
     request: 'One of his 34 accounts asks Milan Store for 1 more derby seat at €60.',
     checks: [
-      ['pass', 'Yes. One person is behind all 34 accounts.'],
+      ['pass', 'Yes, the one person behind all 34 accounts.'],
       ['skip', 'He buys for himself, so no agent limit applies.'],
       ['fail', 'He already holds 2 of 2 for this match, at any shop.'],
     ],
@@ -354,7 +330,7 @@ function Phone({ go }: { go: (to: string) => void }) {
               <span>Cosign</span>
             </div>
             <p className="cl-notice-title">Approve a €120 derby ticket?</p>
-            <p className="cl-notice-desc">Your agent found a seat €40 over your €80 limit. Nothing has been charged.</p>
+            <p className="cl-notice-desc">Your agent found a seat €40 over your €80 limit and nothing has been charged yet.</p>
             <div className="cl-notice-ticket">
               <span>Milan derby, 1 seat</span>
               <span className="cl-notice-price">€120</span>
@@ -375,7 +351,7 @@ function Phone({ go }: { go: (to: string) => void }) {
                     {choice === 'approved' ? <path d="M5 10.5l3.2 3.2L15 7" /> : <path d="M6 6l8 8M14 6l-8 8" />}
                   </svg>
                 </span>
-                <span>{choice === 'approved' ? 'Approved. The ticket is yours.' : 'Declined. Nothing is charged.'}</span>
+                <span>{choice === 'approved' ? 'Approved, so the ticket is yours.' : 'Declined, so nothing is charged.'}</span>
                 <button type="button" className="cl-reset" onClick={() => setChoice('pending')}>
                   Reset
                 </button>
@@ -395,20 +371,14 @@ function Phone({ go }: { go: (to: string) => void }) {
 
 const STORY: { path: string; name: string; line: string }[] = [
   { path: '/problem', name: 'The problem', line: 'One scalper with 34 accounts buys all 68 derby tickets.' },
-  { path: '/pass', name: 'Human Pass', line: 'Maria checks once with her bank. The shop sees a code, never her name.' },
-  { path: '/agent', name: 'Her agent', line: 'Maria signs an €80 limit with her passkey. Her agent buys her second ticket within it.' },
-  { path: '/approval', name: 'Approval', line: 'The agent finds a €120 ticket. That is over her limit, so it comes back to Maria.' },
-  { path: '/scalper', name: 'The scalper again', line: 'The same 34 accounts, now with Cosign on. They stop at 2 tickets.' },
-  { path: '/transfer', name: 'Transfer', line: "Maria gives a ticket to a friend at face value. It counts toward the friend's cap." },
-  { path: '/result', name: 'Result', line: 'The scalper drops from 68 tickets to 2. Maria has 2 of 2. Every decision is in the audit log.' },
+  { path: '/pass', name: 'Human Pass', line: 'Maria checks once with her bank and the shop only ever sees a code.' },
+  { path: '/agent', name: 'Her agent', line: 'Maria signs an €80 limit with her passkey and her agent buys her second ticket within it.' },
+  { path: '/approval', name: 'Approval', line: 'A €120 seat is over her limit, so her agent has to ask Maria first.' },
+  { path: '/scalper', name: 'The scalper again', line: 'With Cosign on, the same 34 accounts stop at 2 tickets.' },
+  { path: '/transfer', name: 'Transfer', line: 'Maria gives Luca a ticket at face value and it counts against his cap.' },
+  { path: '/result', name: 'Result', line: 'The scalper ends with 2 tickets instead of 68 and every decision is in the audit log.' },
 ];
 
-const REAL: { what: string; how: string }[] = [
-  { what: 'Bank check', how: 'A real call to the Open Bank Project sandbox. Maria logs in to her bank once.' },
-  { what: 'Passkey', how: 'Maria signs her limit with Touch ID on this laptop, through WebAuthn.' },
-  { what: 'Payments', how: 'Stripe in test mode. A card is charged only after all three checks pass.' },
-  { what: 'Sign in with Cosign', how: 'An OpenID Connect provider. Each shop gets its own code for the same person.' },
-];
 
 export function LandingLinear({ go }: { go: (to: string) => void }) {
   return (
@@ -430,14 +400,14 @@ export function LandingLinear({ go }: { go: (to: string) => void }) {
           <div className="cl-wrap">
             <div className="cl-hero-grid">
               <h1 className="cl-h1">
-                <span className="cl-h1-line">Agents shop.</span>
-                <span className="cl-h1-line">Humans sign.</span>
+                <span className="cl-h1-line">Say goodbye to AI scalpers</span>
+                <span className="cl-h1-sub">and hello to agentic shopping signed by a real person</span>
               </h1>
               <div className="cl-hero-side">
                 <p className="cl-lead">
-                  Cosign checks once with your bank that you are one real person. Every ticket shop then sees a code
-                  instead of your name and holds you to 2 tickets per match. Your AI agent buys within a limit you
-                  signed. Anything above it comes back to you.
+                  Cosign checks with your bank once that you are a real person. After that, every ticket shop sees a
+                  code instead of your name and holds you to 2 tickets per match. Your AI agent can buy within the limit
+                  you signed, while anything above it comes back to you for approval.
                 </p>
                 <div className="cl-actions">
                   <RouteLink to="/problem" go={go} className="cl-btn cl-btn-dark">
@@ -458,7 +428,7 @@ export function LandingLinear({ go }: { go: (to: string) => void }) {
             <div className="cl-split-text">
               <h2 id="checkout-title" className="cl-h2">Three checks before any card is charged</h2>
               <p className="cl-p">
-                People and agents go through the same checkout. Pick a buyer and watch Cosign decide.
+                People and their agents go through the same checkout. Pick a buyer below and watch Cosign decide.
               </p>
             </div>
             <CheckoutDemo />
@@ -468,10 +438,10 @@ export function LandingLinear({ go }: { go: (to: string) => void }) {
         <section className="cl-section" aria-labelledby="approval-title">
           <div className="cl-wrap cl-split">
             <div className="cl-split-text">
-              <h2 id="approval-title" className="cl-h2">Her agent shops. Maria signs.</h2>
+              <h2 id="approval-title" className="cl-h2">Anything over her limit waits for Maria</h2>
               <p className="cl-p">
-                Maria tells her agent to find a derby ticket up to €80. She signs that limit with her passkey. The agent
-                finds a seat at €120. It cannot buy it alone, so the request lands on her phone.
+                Maria asks her agent for a derby ticket up to €80 and signs that limit with her passkey. When the agent
+                finds a seat at €120 it cannot buy it alone, so the request lands on her phone.
               </p>
             </div>
             <Phone go={go} />
@@ -481,7 +451,7 @@ export function LandingLinear({ go }: { go: (to: string) => void }) {
         <section className="cl-section cl-section-soft" aria-labelledby="story-title">
           <div className="cl-wrap">
             <h2 id="story-title" className="cl-h2">The demo follows Maria to the derby</h2>
-            <p className="cl-p cl-section-lead">Seven short steps. Each one opens on its own, so you can start anywhere.</p>
+            <p className="cl-p cl-section-lead">Seven short steps that each open on their own, so you can start anywhere.</p>
             <ol className="cl-story">
               {STORY.map((s, i) => (
                 <li key={s.path}>
@@ -496,23 +466,22 @@ export function LandingLinear({ go }: { go: (to: string) => void }) {
           </div>
         </section>
 
-        <section className="cl-section" aria-labelledby="real-title">
-          <div className="cl-wrap cl-split cl-split-top">
-            <div className="cl-split-text">
-              <h2 id="real-title" className="cl-h2">What runs for real</h2>
-              <p className="cl-p">
-                No shop runs Cosign today. In this demo the bank check, the payments and the sign-in run on real test
-                services. The passkey is real too. Only the scalper's 34 accounts are simulated.
-              </p>
+        <Ecosystem />
+
+        <section className="cl-cta" aria-labelledby="cta-title">
+          <div className="cl-wrap cl-cta-inner">
+            <h2 id="cta-title" className="cl-cta-title">Watch Maria get her tickets while the scalper gets two</h2>
+            <p className="cl-cta-p">
+              The demo runs live in seven steps on real test services. Its code is public on GitHub.
+            </p>
+            <div className="cl-actions">
+              <RouteLink to="/problem" go={go} className="cl-btn cl-btn-light">
+                Start the demo
+              </RouteLink>
+              <a href="https://github.com/VasilisFoutris/hack-the-transaction" className="cl-text-link cl-text-link-light" target="_blank" rel="noreferrer">
+                Read the code on GitHub
+              </a>
             </div>
-            <dl className="cl-fits">
-              {REAL.map((r) => (
-                <div key={r.what} className="cl-fit">
-                  <dt>{r.what}</dt>
-                  <dd>{r.how}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </section>
       </main>
@@ -521,8 +490,8 @@ export function LandingLinear({ go }: { go: (to: string) => void }) {
         <div className="cl-wrap cl-footer-inner">
           <img src="/assets/logo/Cosign-Logo-blue.png" alt="Cosign" className="cl-logo" />
           <p className="cl-footer-note">
-            A hackathon demo for Hack The Transaction, Milan, 5 December 2026. Payments run in Stripe test mode. The
-            bank check runs on the Open Bank Project sandbox. No money moves.
+            Built for Hack The Transaction in Milan on 5 December 2026. Payments run in Stripe test mode and the bank
+            check uses the Open Bank Project sandbox, so no money moves.
           </p>
         </div>
       </footer>

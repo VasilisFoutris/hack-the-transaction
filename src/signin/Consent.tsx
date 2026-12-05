@@ -35,8 +35,8 @@ export function Consent() {
   if (!client || !redirectOk) {
     return (
       <Plain brand={<CosignBrand />}>
-        <h1 className="text-[26px] leading-[1.25] font-semibold tracking-tight text-slate-900 sm:text-[36px]">Cosign does not know this shop</h1>
-        <p className="text-xl text-slate-600">Cosign signs you in only to shops it knows. Nothing was shared.</p>
+        <h1 className="text-[26px] leading-[1.25] font-medium tracking-tight text-slate-900 sm:text-[36px]">Cosign does not know this shop</h1>
+        <p className="text-xl text-slate-600">Cosign only signs you in to shops it knows, so nothing was shared.</p>
       </Plain>
     );
   }
@@ -71,17 +71,17 @@ export function Consent() {
 
   return (
     <Plain brand={<CosignBrand />}>
-      <h1 data-testid="consent-title" className="text-[26px] leading-[1.25] sm:text-[36px] sm:leading-[1.2] font-semibold tracking-tight text-slate-900">Sign in to {client.name} with Cosign</h1>
+      <h1 data-testid="consent-title" className="text-[26px] leading-[1.25] sm:text-[36px] sm:leading-[1.2] font-medium tracking-tight text-slate-900">Sign in to {client.name} with Cosign</h1>
       <section data-testid="consent-gets" className="rounded-xl border border-slate-200 bg-white px-5 py-5 sm:px-7">
         <h2 className="mb-3 text-xl font-semibold text-slate-500">{client.name} will get</h2>
         <ul className="flex flex-col gap-2 text-lg text-slate-900 sm:text-xl">
-          <li>A code for you at this shop. Other shops get other codes.</li>
+          <li>A code just for this shop, different at every other shop</li>
           <li>That you are a verified person.</li>
           <li>That you are over 18.</li>
         </ul>
-        <p className="mt-4 text-xl font-semibold text-slate-900">No name. No document number.</p>
+        <p className="mt-4 text-xl font-semibold text-slate-900">No name and no document number</p>
       </section>
-      {!wallet && <Failure message="There is no Human Pass in this browser. Get one in step 2 first." />}
+      {!wallet && <Failure message="This browser has no Human Pass yet, so get one in step 2 first." />}
       {phase.at === 'failed' && <Failure message={phase.message} />}
       <div className="flex flex-wrap items-center gap-4">
         <button type="button" data-testid="consent-approve" className={cosignButton} disabled={!wallet || phase.at === 'signing'} onClick={approve}>

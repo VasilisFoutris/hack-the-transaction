@@ -145,8 +145,28 @@ export const REASON_WORDS: Record<Reason, string> = {
   cancelled: 'Mandate cancelled',
 };
 
-/** A decision in words, for the rare answer a step did not expect. Never a raw code on screen. */
-export const decisionText = (d: { outcome: Outcome; reason: Reason }) => `${OUTCOME_WORDS[d.outcome]}. ${REASON_WORDS[d.reason]}.`;
+/** Why a decision went the way it did, as the end of a sentence ("because the cap is full"). */
+export const REASON_BECAUSE: Record<Reason, string> = {
+  ok: 'it is within the cap',
+  bad_pass: 'the Human Pass is not valid',
+  bad_signature: 'the mandate signature is not valid',
+  expired: 'the mandate has expired',
+  outside_mandate: 'it is outside the mandate',
+  cap_full: 'the cap is full',
+  shared_card: 'the card is used by many Passes',
+  shared_device: 'the device is used by many Passes',
+  not_yet: 'the mandate is not open yet',
+  cancelled: 'the mandate was cancelled',
+};
+
+/** Why a step's purchase did not go through, as one sentence. Never a raw code on screen. */
+export const whyNot = (who: string, d: { outcome: Outcome; reason: Reason }) =>
+  d.outcome === 'step_up' ? `${who} needs an extra check first because ${REASON_BECAUSE[d.reason]}.`
+  : d.outcome === 'ask' ? `${who} needs Maria's approval because ${REASON_BECAUSE[d.reason]}.`
+  : `${who} was refused because ${REASON_BECAUSE[d.reason]}.`;
+
+/** A decision in words, for the rare answer a step did not expect. */
+export const decisionText = (d: { outcome: Outcome; reason: Reason }) => `${OUTCOME_WORDS[d.outcome]} because ${REASON_BECAUSE[d.reason]}.`;
 
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 

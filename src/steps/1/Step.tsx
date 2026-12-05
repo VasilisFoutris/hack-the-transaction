@@ -31,7 +31,7 @@ export function Step1() {
         </div>
       </Panel>
       <p className="max-w-[900px] text-lg text-slate-600 sm:text-xl">
-        The shop counts accounts, not people. Fans who queue for the derby find it sold out, then pay double on resale sites.
+        The shop counts accounts instead of people. Fans who queue for the derby find it sold out and end up paying double on resale sites.
       </p>
       {scene.phase === 'failed' && <Failure message={scene.message} />}
       {run.phase === 'failed' && <Failure message={run.message} />}

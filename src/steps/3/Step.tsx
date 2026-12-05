@@ -5,7 +5,7 @@ import { Big, Failure, Panel, StepFrame, cosignButton, secondaryButton } from '.
 import { AnswerBadge } from '../../components/SimulatedBadge';
 import { Chat, MandateView } from '../agent-parts';
 import { STEPS } from '../steps';
-import { MARIA_PAYS, MARIA_PROMPT, PURCHASE, decisionText, errorText, post, signForAgent, useScene } from '../scene';
+import { MARIA_PAYS, MARIA_PROMPT, PURCHASE, decisionText, errorText, whyNot, post, signForAgent, useScene } from '../scene';
 
 
 type AgentAnswer = { reply: string; decision?: Decision };
@@ -57,24 +57,24 @@ export function Step3() {
 
   return (
     <StepFrame step={STEPS[2]} badge={<AnswerBadge replayed={replayed} seed={seed} />}>
-      <Panel title="Her mandate: the limits her agent must stay within">
+      <Panel title="The limits her agent must stay within">
         <MandateView maxPriceCents={8000} signed={signed} valid={valid} holding={holding} />
       </Panel>
       <Panel title="Her agent at the shop">
         <Chat prompt={MARIA_PROMPT} reply={run.phase === 'done' ? run.answer.reply : run.phase === 'buying' ? 'Buying within the mandate' : <span className="text-slate-400">Waiting for the signed mandate</span>} />
       </Panel>
-      <Panel title="Maria's cap for the derby. Her tickets and her agent's tickets count together." brand>
+      <Panel title="Maria's derby cap, shared by her and her agent" brand>
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
           <Big testId="cap" tone={decision?.outcome === 'allowed' ? 'accent' : 'ink'}>{`${used} of ${maria?.cap ?? 2}`}</Big>
-          <span className="text-lg text-slate-600 sm:text-xl">{decision ? (decision.outcome === 'allowed' ? 'The agent bought 1 ticket. The cap is full.' : `The agent did not buy. ${decisionText(decision)}`) : 'Maria bought 1 ticket herself in step 2.'}</span>
+          <span className="text-lg text-slate-600 sm:text-xl">{decision ? (decision.outcome === 'allowed' ? 'The agent bought 1 ticket, which fills her cap.' : whyNot('The agent', decision)) : 'Maria bought 1 ticket herself in step 2.'}</span>
         </div>
       </Panel>
       {run.phase === 'done' && decision?.outcome === 'allowed' && (
         <Panel title="Maria tries a second shop for the same match">
           {other.phase === 'done'
             ? <p data-testid="second-shop" className="text-lg sm:text-xl">{other.decision.outcome === 'refused' && other.decision.reason === 'cap_full'
-              ? `Milan Store refused it. Maria already has ${other.decision.used} of ${other.decision.cap} tickets for this match across all shops. Milan Store sees her as ${other.decision.pseudonym}, a different code from the one Inter Tickets sees.`
-              : `Milan Store: ${decisionText(other.decision)}`}</p>
+              ? `Milan Store refused it because Maria already has ${other.decision.used} of ${other.decision.cap} tickets for this match across all shops. It sees her as ${other.decision.pseudonym}, not the code Inter Tickets sees.`
+              : `At Milan Store: ${decisionText(other.decision)}`}</p>
             : <button type="button" data-testid="second-shop-run" className={secondaryButton} disabled={other.phase === 'trying'} onClick={tryOtherShop}>{other.phase === 'trying' ? 'Trying Milan Store' : 'Try one more ticket at Milan Store'}</button>}
           {other.phase === 'failed' && <Failure message={other.message} />}
         </Panel>
