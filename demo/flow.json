@@ -52,7 +52,7 @@
     },
     {
       "id": "3",
-      "say": "Maria signs a mandate with her passkey. Her agent buys one more ticket inside it. Her cap shows 2 of 2.",
+      "say": "Maria signs a mandate with her passkey. Her agent buys one more ticket inside it. Her cap shows 2 of 2. At a second shop she is refused: the cap holds at every shop.",
       "criterion": "Technical execution",
       "simulated": true,
       "replays": true,
@@ -67,6 +67,16 @@
           "expect": {
             "selector": "[data-testid=cap]",
             "text": "2 of 2",
+            "exact": false
+          }
+        },
+        {
+          "click": "[data-testid=second-shop-run]"
+        },
+        {
+          "expect": {
+            "selector": "[data-testid=second-shop]",
+            "text": "Milan Store refused it",
             "exact": false
           }
         }

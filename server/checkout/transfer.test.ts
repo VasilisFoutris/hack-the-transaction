@@ -7,7 +7,7 @@ import { CAP_PER_EVENT, DEMO, TEST_CARDS } from '../../shared/types';
 import { issuePass, personKey, signPassToken } from '../identity/pass';
 import { memoryStore, type Store } from '../store';
 import { listAudit } from './audit';
-import { readUsed } from './cap';
+import { capKey, readUsed } from './cap';
 import { decide, type CheckoutDeps } from './decide';
 import { pseudonym } from './pseudonym';
 import { acceptMandate, transfer } from './transfer';
@@ -51,7 +51,7 @@ function setup() {
 async function enrol(store: Store, docNumber: string) {
   const key = personKey({ country: 'IT', docType: 'id', docNumber }, 'person-key-secret');
   const pass = await issuePass(store, key, claims);
-  return { key, pass, token: await signPassToken(pass, secrets.pass), ps: pseudonym(key, DEMO.merchant, DEMO.event, secrets.pseudonym) };
+  return { key, pass, token: await signPassToken(pass, secrets.pass), ps: pseudonym(key, DEMO.merchant, DEMO.event, secrets.pseudonym), ck: capKey(key, DEMO.event, secrets.pseudonym) };
 }
 
 const buy = (passToken: string, cardToken: string, deviceId: string): PurchaseRequest => ({
@@ -75,26 +75,26 @@ describe('transfer', () => {
     const d = await transfer(ticketId, maria.token, friend.token, deps);
     expect(d).toEqual({ outcome: 'allowed', reason: 'ok', pseudonym: friend.ps, used: 1, cap: CAP_PER_EVENT, ticketId });
     expect((await store.get<Ticket>(`ticket/${ticketId}`))?.holderPassId).toBe(friend.pass.passId);
-    expect(await readUsed(store, friend.ps)).toBe(1);
-    expect(await readUsed(store, maria.ps)).toBe(0);
+    expect(await readUsed(store, friend.ck)).toBe(1);
+    expect(await readUsed(store, maria.ck)).toBe(0);
     expect(stripe.intents.create.mock.calls.length).toBe(charges);
   });
 
   it('refuses a friend at 2 of 2 with cap_full and the ticket stays with Maria', async () => {
     const { store, deps, maria, friend, ticketId } = await mariaAndFriend();
     for (let i = 0; i < 2; i++) await decide(buy(friend.token, TEST_CARDS.friend, 'device-friend'), deps);
-    expect(await readUsed(store, friend.ps)).toBe(2);
+    expect(await readUsed(store, friend.ck)).toBe(2);
     expect(await transfer(ticketId, maria.token, friend.token, deps)).toMatchObject({ outcome: 'refused', reason: 'cap_full', pseudonym: friend.ps, used: 2, cap: 2 });
     expect((await store.get<Ticket>(`ticket/${ticketId}`))?.holderPassId).toBe(maria.pass.passId);
-    expect(await readUsed(store, maria.ps)).toBe(1);
-    expect(await readUsed(store, friend.ps)).toBe(2);
+    expect(await readUsed(store, maria.ck)).toBe(1);
+    expect(await readUsed(store, friend.ck)).toBe(2);
   });
 
   it('refuses a price above face value with outside_mandate and moves nothing', async () => {
     const { store, deps, maria, friend, ticketId } = await mariaAndFriend();
     expect(await transfer(ticketId, maria.token, friend.token, deps, { priceCents: DEMO.faceCents + 1 })).toMatchObject({ outcome: 'refused', reason: 'outside_mandate', used: 0 });
     expect((await store.get<Ticket>(`ticket/${ticketId}`))?.holderPassId).toBe(maria.pass.passId);
-    expect(await readUsed(store, friend.ps)).toBe(0);
+    expect(await readUsed(store, friend.ck)).toBe(0);
     expect(await transfer(ticketId, maria.token, friend.token, deps, { priceCents: 3000 })).toMatchObject({ outcome: 'allowed', used: 1 });
   });
 

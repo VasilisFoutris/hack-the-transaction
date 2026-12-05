@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import type { Decision, SignedMandate } from '../../../shared/types';
-import { Big, Failure, Panel, StepFrame, primaryButton } from '../../components/Shell';
+import { DEMO, SECOND_SHOP } from '../../../shared/types';
+import { Big, Failure, Panel, StepFrame, primaryButton, secondaryButton } from '../../components/Shell';
 import { AnswerBadge } from '../../components/SimulatedBadge';
 import { Chat, MandateView } from '../agent-parts';
 import { STEPS } from '../steps';
-import { MARIA_PROMPT, errorText, post, signForAgent, useScene } from '../scene';
+import { MARIA_PAYS, MARIA_PROMPT, PURCHASE, errorText, post, signForAgent, useScene } from '../scene';
 
 
 type AgentAnswer = { reply: string; decision?: Decision };
@@ -18,6 +19,7 @@ type Run =
 export function Step3() {
   const scene = useScene(3);
   const [run, setRun] = useState<Run>({ phase: 'idle' });
+  const [other, setOther] = useState<{ phase: 'idle' | 'trying' } | { phase: 'done'; decision: Decision } | { phase: 'failed'; message: string }>({ phase: 'idle' });
   const maria = scene.phase === 'ready' ? scene.scene.maria : undefined;
 
   const go = async () => {
@@ -31,6 +33,16 @@ export function Step3() {
       const { data, replayed, seed } = await post<AgentAnswer>('/api/agent', { prompt: MARIA_PROMPT, passToken: maria.passToken, signed });
       setRun({ phase: 'done', signed, valid, answer: data, replayed, seed });
     } catch (e) { setRun({ phase: 'failed', message: errorText(e), signed, valid }); }
+  };
+
+  // The same person at a second shop for the same match: the cap counts per person, not per shop.
+  const tryOtherShop = async () => {
+    if (!maria) return;
+    setOther({ phase: 'trying' });
+    try {
+      const { data } = await post<Decision>('/api/checkout', { ...PURCHASE, merchant: SECOND_SHOP, passToken: maria.passToken, priceCents: DEMO.faceCents, actor: 'person', ...MARIA_PAYS });
+      setOther({ phase: 'done', decision: data });
+    } catch (e) { setOther({ phase: 'failed', message: errorText(e) }); }
   };
 
   const signed = run.phase === 'idle' ? null : run.signed ?? null;
@@ -54,6 +66,16 @@ export function Step3() {
           <span className="text-xl text-slate-600">{decision ? (decision.outcome === 'allowed' ? 'The agent bought 1 ticket. The cap is full.' : `The checkout said ${decision.outcome}: ${decision.reason}`) : 'Maria bought 1 ticket herself in step 2.'}</span>
         </div>
       </Panel>
+      {run.phase === 'done' && decision?.outcome === 'allowed' && (
+        <Panel title="Maria tries a second shop for the same match">
+          {other.phase === 'done'
+            ? <p data-testid="second-shop" className="text-xl">{other.decision.outcome === 'refused' && other.decision.reason === 'cap_full'
+              ? `Milan Store refused it. Maria already has ${other.decision.used} of ${other.decision.cap} for this match, at any shop. Milan Store sees her as ${other.decision.pseudonym}, a different code from Inter Tickets.`
+              : `Milan Store answered ${other.decision.outcome}.`}</p>
+            : <button type="button" data-testid="second-shop-run" className={secondaryButton} disabled={other.phase === 'trying'} onClick={tryOtherShop}>{other.phase === 'trying' ? 'Trying Milan Store' : 'Try one more at Milan Store'}</button>}
+          {other.phase === 'failed' && <Failure message={other.message} />}
+        </Panel>
+      )}
       {scene.phase === 'failed' && <Failure message={scene.message} />}
       {run.phase === 'failed' && <Failure message={run.message} />}
       {run.phase !== 'done' && <button type="button" data-testid="agent-run" className={primaryButton} disabled={!maria || run.phase === 'signing' || run.phase === 'buying'} onClick={go}>

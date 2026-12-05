@@ -6,7 +6,7 @@ import { verifyPassToken } from '../identity/pass';
 import { assertTestKey, cardFingerprint, chargeTicket, type PayDeps } from '../pay';
 import { getStore, type Store } from '../store';
 import { appendAudit } from './audit';
-import { addUsed, fitsCap, readUsed } from './cap';
+import { addUsed, capKey, fitsCap, readUsed } from './cap';
 import { mandateUsedKey, withinMandate } from './mandate';
 import { pseudonym } from './pseudonym';
 import { riskCheck } from './risk';
@@ -76,7 +76,9 @@ async function run(req: PurchaseRequest, deps: CheckoutDeps): Promise<Run> {
     return finish('refused', 'bad_pass', '', 0);
   }
   const ps = pseudonym(pass.personKey, req.merchant, req.event, deps.secrets.pseudonym);
-  const used = await readUsed(store, ps);
+  // The cap counts per person and event, across every shop: the shop's pseudonym is not the key.
+  const ck = capKey(pass.personKey, req.event, deps.secrets.pseudonym);
+  const used = await readUsed(store, ck);
 
   // 2. A quantity below one would lower the count, so it never reaches the cap.
   const shapeOk = isWholeAtLeastOne(req.qty) && isWholeAtLeastOne(req.priceCents) && (req.actor === 'person' || req.actor === 'agent');
@@ -97,7 +99,7 @@ async function run(req: PurchaseRequest, deps: CheckoutDeps): Promise<Run> {
     bumpMandate = key;
   }
 
-  // 5. The cap, per person per event.
+  // 5. The cap, per person per event, at every shop.
   if (!fitsCap(used, req.qty)) return finish('refused', 'cap_full', ps, used);
 
   // 6. Card and device. A live key stops here, before withFallback could replay around the guard.
@@ -122,7 +124,7 @@ async function run(req: PurchaseRequest, deps: CheckoutDeps): Promise<Run> {
   if (charge.data.status !== 'succeeded') throw new Error(`payment ${charge.data.status}`);
 
   // 8. Count, bump the mandate, write one ticket per seat.
-  const nowUsed = await addUsed(store, ps, req.qty);
+  const nowUsed = await addUsed(store, ck, req.qty);
   if (bumpMandate) await store.set(bumpMandate, ((await store.get<number>(bumpMandate)) ?? 0) + req.qty);
   const tickets: Ticket[] = Array.from({ length: req.qty }, () => ({ ticketId: `tkt_${randomBytes(8).toString('hex')}`, event: req.event, holderPassId: pass.passId, faceCents: req.priceCents }));
   for (const t of tickets) await store.set(`ticket/${t.ticketId}`, t);

@@ -2,6 +2,7 @@ import type { Claims, Mandate, Pass, PurchaseRequest, SignedMandate, Ticket } fr
 import { CAP_PER_EVENT, DEMO, TEST_CARDS } from '../../shared/types';
 import { ECDSA_P256, softwareSign } from '../../server/checkout/challenge';
 import { checkoutDeps, decideAnswer, type CheckoutDeps } from '../../server/checkout/decide';
+import { capKey, readUsed } from '../../server/checkout/cap';
 import { pseudonym } from '../../server/checkout/pseudonym';
 import { softwareCredential } from '../../server/checkout/signature';
 import { transfer } from '../../server/checkout/transfer';
@@ -89,7 +90,7 @@ class Scene {
       passToken: enrolled.token,
       passId: pass.passId,
       pseudonym: ps,
-      used: (await this.store.get<number>(`used/${ps}`)) ?? 0,
+      used: await readUsed(this.store, capKey(pass.personKey, DEMO.event, this.deps.secrets.pseudonym)),
       cap: CAP_PER_EVENT,
       ticketIds: tickets.filter((t): t is Ticket => t?.holderPassId === pass.passId).map((t) => t.ticketId),
       claims: pass.claims,

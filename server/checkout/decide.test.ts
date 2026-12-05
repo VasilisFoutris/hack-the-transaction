@@ -3,11 +3,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuditEvent, Mandate, PurchaseRequest, SignedMandate, Ticket } from '../../shared/types';
-import { CAP_PER_EVENT, DEMO, TEST_CARDS } from '../../shared/types';
+import { CAP_PER_EVENT, DEMO, SECOND_SHOP, TEST_CARDS } from '../../shared/types';
 import { keyOf } from '../fallback';
 import { issuePass, personKey, signPassToken } from '../identity/pass';
 import { memoryStore, type Store } from '../store';
 import { listAudit } from './audit';
+import { capKey } from './cap';
 import { decide, decideAnswer, type CheckoutDeps } from './decide';
 import { pseudonym } from './pseudonym';
 
@@ -210,8 +211,7 @@ describe('decide', () => {
     stripe.intents.create.mockRejectedValue(new Error('Stripe is down'));
     const maria = await enrol(store, 'CA12345AB');
     await expect(decide(buy(maria.token, { actor: 'agent', signed: signed(mandateFor(maria.pass.passId)) }), deps)).rejects.toThrow('Stripe is down');
-    const ps = pseudonym(maria.key, DEMO.merchant, DEMO.event, secrets.pseudonym);
-    expect(await store.get(`used/${ps}`)).toBeNull();
+    expect(await store.get(`used/${capKey(maria.key, DEMO.event, secrets.pseudonym)}`)).toBeNull();
     expect(await store.get('mandate-used/m_1')).toBeNull();
     expect(await store.list('ticket/')).toEqual([]);
   });
@@ -251,5 +251,35 @@ describe('decide', () => {
     const maria = await enrol(store, 'CA12345AB');
     expect(await decideAnswer(buy(maria.token), deps)).toMatchObject({ outcome: 'allowed', replayed: false, seed: false });
     expect(await decideAnswer(buy('bad'), deps)).toMatchObject({ outcome: 'refused', reason: 'bad_pass', replayed: false, seed: false });
+  });
+});
+
+describe('the cap across shops (issue #1, AC4.2)', () => {
+  it('refuses the same person at a second shop once 2 of 2 are used, and the shops see different pseudonyms', async () => {
+    const { store, deps } = setup();
+    const maria = await enrol(store, 'CA12345AB');
+    const first = await decide(buy(maria.token), deps);
+    const second = await decide(buy(maria.token), deps);
+    expect([first.outcome, second.outcome, second.used]).toEqual(['allowed', 'allowed', 2]);
+    const other = await decide(buy(maria.token, { merchant: SECOND_SHOP }), deps);
+    expect(other).toMatchObject({ outcome: 'refused', reason: 'cap_full', used: 2, cap: CAP_PER_EVENT });
+    expect(other.pseudonym).not.toBe(first.pseudonym);
+  });
+
+  it('counts across shops after a new Pass too: the key comes from the person, not the Pass', async () => {
+    const { store, deps } = setup();
+    const maria = await enrol(store, 'CA12345AB');
+    await decide(buy(maria.token), deps);
+    const again = await enrol(store, 'ca-12345-ab');
+    expect(await decide(buy(again.token, { merchant: SECOND_SHOP }), deps)).toMatchObject({ outcome: 'allowed', used: 2 });
+    expect(await decide(buy(again.token, { merchant: SECOND_SHOP }), deps)).toMatchObject({ outcome: 'refused', reason: 'cap_full' });
+  });
+
+  it('keeps two people apart at the same shops', async () => {
+    const { store, deps } = setup();
+    const maria = await enrol(store, 'CA12345AB');
+    const luca = await enrol(store, 'FR55555XY');
+    for (let i = 0; i < 2; i++) await decide(buy(maria.token), deps);
+    expect(await decide(buy(luca.token, { merchant: SECOND_SHOP, cardToken: TEST_CARDS.friend, deviceId: 'device-luca' }), deps)).toMatchObject({ outcome: 'allowed', used: 1 });
   });
 });

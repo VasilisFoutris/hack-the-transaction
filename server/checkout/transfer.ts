@@ -2,7 +2,7 @@ import type { AuditEvent, Decision, Mandate, Outcome, Pass, Reason, SignedMandat
 import { CAP_PER_EVENT, DEMO } from '../../shared/types';
 import { verifyPassToken } from '../identity/pass';
 import { appendAudit } from './audit';
-import { addUsed, fitsCap, readUsed } from './cap';
+import { addUsed, capKey, fitsCap, readUsed, setUsed } from './cap';
 import type { CheckoutDeps } from './decide';
 import { pseudonym } from './pseudonym';
 import { verifyMandate as realVerifyMandate } from './signature';
@@ -45,7 +45,8 @@ export async function transfer(ticketId: string, fromToken: string, toToken: str
   if (!to) return finish('refused', 'bad_pass', '', 0);
 
   const psTo = pseudonym(to.personKey, merchant, event, deps.secrets.pseudonym);
-  const usedTo = await readUsed(store, psTo);
+  const ckTo = capKey(to.personKey, event, deps.secrets.pseudonym);
+  const usedTo = await readUsed(store, ckTo);
 
   // A ticket the giver does not hold, or a transfer to the giver's own person, moves nothing.
   if (!ticket || ticket.holderPassId !== from.passId || to.personKey === from.personKey) return finish('refused', 'bad_pass', psTo, usedTo);
@@ -58,9 +59,9 @@ export async function transfer(ticketId: string, fromToken: string, toToken: str
   if (!fitsCap(usedTo, 1)) return finish('refused', 'cap_full', psTo, usedTo, { ticketId: ticket.ticketId });
 
   await store.set(`ticket/${ticket.ticketId}`, { ...ticket, holderPassId: to.passId } satisfies Ticket);
-  const nowUsed = await addUsed(store, psTo, 1);
-  const psFrom = pseudonym(from.personKey, merchant, event, deps.secrets.pseudonym);
-  await store.set(`used/${psFrom}`, Math.max(0, (await readUsed(store, psFrom)) - 1));
+  const nowUsed = await addUsed(store, ckTo, 1);
+  const ckFrom = capKey(from.personKey, event, deps.secrets.pseudonym);
+  await setUsed(store, ckFrom, (await readUsed(store, ckFrom)) - 1);
 
   return finish('allowed', 'ok', psTo, nowUsed, { ticketId: ticket.ticketId });
 }
