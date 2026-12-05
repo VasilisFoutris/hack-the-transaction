@@ -19,9 +19,9 @@ interface MapNode {
 const NODES: MapNode[] = [
   { id: 'fans', side: 'left', y: 110, title: 'Fans', line: 'Sign with a passkey on their phone', status: 'live' },
   { id: 'agents', side: 'left', y: 270, title: 'AI agents', line: 'Buy only within a signed mandate', status: 'live' },
-  { id: 'banks', side: 'left', y: 430, title: 'Banks', line: 'Confirm once that a person is real', status: 'live' },
+  { id: 'banks', side: 'left', y: 430, title: 'Banks', line: 'Open Bank Project checks the person', status: 'live' },
   { id: 'tickets', side: 'right', y: 70, title: 'Ticket shops', line: 'Add Sign in with Cosign', status: 'live' },
-  { id: 'payments', side: 'right', y: 203, title: 'Payments', line: 'Charge only after the checks pass', status: 'live' },
+  { id: 'payments', side: 'right', y: 203, title: 'Payments', line: 'Stripe charges after the checks', status: 'live' },
   { id: 'eshops', side: 'right', y: 336, title: 'Online shops', line: 'A fair cap on any limited drop', status: 'next' },
   { id: 'protocols', side: 'right', y: 469, title: 'Agent payments', line: 'Carry the mandate in AP2 and ACP', status: 'next' },
 ];
@@ -252,12 +252,12 @@ function Platforms() {
 const STACK: { area: string; items: string[] }[] = [
   { area: 'App', items: ['React 19 and TypeScript', 'Vite 8', 'Tailwind CSS 4'] },
   { area: 'Server', items: ['Netlify Functions', 'Netlify Blobs for state', 'One checkout for people and agents'] },
-  { area: 'Bank check', items: ['Open Bank Project sandbox', 'OAuth login at the bank', 'HMAC-SHA256 person keys'] },
+  { area: 'Bank check', items: ['Open Bank Project sandbox', 'DirectLogin and an account check at the bank', 'HMAC-SHA256 person keys'] },
   { area: 'Passkeys', items: ['WebAuthn through SimpleWebAuthn', 'Mandates verified on the server', 'Touch ID on the demo laptop'] },
   { area: 'Sign in with Cosign', items: ['OpenID Connect with PKCE', 'ES256 ID tokens signed with jose', 'A different subject for each shop'] },
   { area: 'Payments', items: ['Stripe in test mode', 'Card fingerprints across Passes', 'A charge only after the checks'] },
   { area: 'Agent', items: ['Claude with one tool, buy_ticket', 'Recorded answers when offline', 'The same checkout as a person'] },
-  { area: 'Quality', items: ['138 Vitest tests', 'Browser flows for every step', 'Copy checked on every screen'] },
+  { area: 'Quality', items: ['155 Vitest tests', 'Browser flows for every step', 'Copy checked on every screen'] },
 ];
 
 function Stack() {

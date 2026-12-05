@@ -55,16 +55,18 @@ Verification happens in three moments, each one simple for the person.
 sequenceDiagram
     autonumber
     actor Maria
-    participant Bank as Her bank (Open Bank Project)
+    participant Bank as Open Bank Project sandbox
     participant Cosign
     participant Agent as Her AI agent
     participant Shop as Ticket shop
-    participant Stripe as Stripe (test mode)
+    participant Stripe as Stripe test mode
 
     rect rgb(240, 245, 255)
     Note over Maria,Cosign: Once, she proves she is a real person
-    Maria->>Bank: Logs in at her bank
-    Bank-->>Cosign: Confirms the account holder
+    Maria->>Cosign: Starts the bank check
+    Cosign->>Bank: DirectLogin as Maria at her bank
+    Cosign->>Bank: GET /my/accounts, her own account at the bank
+    Bank-->>Cosign: The account holder is real
     Cosign-->>Maria: A Human Pass and a passkey on her phone, with no name stored
     end
 
@@ -78,9 +80,11 @@ sequenceDiagram
     Note over Agent,Stripe: At every checkout, three checks run before any card is charged
     Agent->>Shop: Buy 1 derby seat at €60
     Shop->>Cosign: Check this purchase
-    Cosign->>Cosign: A real person? Within the signed limit? Within 2 per person?
-    Cosign-->>Shop: Allowed, Maria decides, or Refused
-    Shop->>Stripe: Charge only after Allowed
+    Cosign->>Stripe: Read the card fingerprint from the PaymentMethod
+    Cosign->>Cosign: A real person? Within the signed limit? Within 2 per person? A card shared by many Passes?
+    Cosign->>Stripe: PaymentIntent, confirmed only after every check passes
+    Stripe-->>Cosign: Paid €60
+    Cosign-->>Shop: Allowed and paid, or Maria decides, or Refused
     end
 ```
 
@@ -150,7 +154,8 @@ flowchart LR
     A[Every checkout decision<br/>in the audit log] --> B{A completed sale?}
     B -- yes --> C[Billed<br/>€0.30 a ticket or 1% of face value,<br/>whichever is more]
     B -- "no: refused, asked or transferred" --> D[Never billed<br/>shown as attempts blocked]
-    C --> E[One bill after the event<br/>charged once to the organiser's saved card]
+    C --> E[One bill after the event]
+    E --> S[Stripe test mode<br/>one off-session PaymentIntent<br/>on the card saved with a SetupIntent]
 ```
 
 A €60 ticket costs the organiser €0.60. The demo page `/organiser`, linked from step 7, registers a demo organiser with a Stripe test card, closes the derby and shows the bill. Closing it again shows the same bill and charges nothing more.
@@ -173,11 +178,11 @@ flowchart LR
       C[Checkout check<br/>server/checkout/decide.ts]
       K[(Netlify Blobs<br/>passes, caps, holds, audit)]
     end
-    B[Open Bank Project sandbox]
-    ST[Stripe test mode]
+    B[Open Bank Project sandbox<br/>DirectLogin, then the account check]
+    ST[Stripe test mode<br/>PaymentIntents, card fingerprints,<br/>the organiser's saved card]
     CL[Claude]
 
-    F -- bank login --> P --> B
+    F -- bank check --> P -- DirectLogin and /my/accounts --> B
     F -- signs the limit --> C
     A -- buy_ticket --> C
     A -. tool loop .- CL
@@ -186,7 +191,9 @@ flowchart LR
     FS --> K
     S1 & S2 -- check before charge --> C
     C --> K
-    C -- charge after Allowed --> ST
+    C -- fingerprint, then charge after Allowed --> ST
+    BL[Organiser bill<br/>server/billing] -- SetupIntent, then one off-session charge --> ST
+    K --> BL
 ```
 
 ## Tech stack
@@ -195,10 +202,10 @@ flowchart LR
 | --- | --- | --- |
 | App | React 19, TypeScript, Vite 8, Tailwind CSS 4 | One codebase for the landing, the seven steps and the shop pages |
 | Server | Netlify Functions and Netlify Blobs | One checkout for people and agents, with no database to run |
-| Bank check | Open Bank Project sandbox, OAuth login at the bank, HMAC-SHA256 person keys | The bank vouches for the person and Cosign keeps a key instead of the document |
+| Bank check | Open Bank Project sandbox API v5.1.0, DirectLogin and the account check at the bank, HMAC-SHA256 person keys | The bank vouches for the person and Cosign keeps a key instead of the document |
 | Passkeys | WebAuthn through SimpleWebAuthn, verified on the server | Only the person can sign a limit or approve a purchase |
 | Sign in with Cosign | OpenID Connect with PKCE, ES256 ID tokens signed with jose, pairwise subjects | Shops log people in without being able to match them across shops |
-| Payments | Stripe test mode with card fingerprints across Passes | The charge comes after the checks, and one card behind many Passes stands out |
+| Payments | Stripe test mode with PaymentIntents, card fingerprints across Passes and a saved card for the organiser's bill | The charge comes after the checks, and one card behind many Passes stands out |
 | Agent | Claude with one tool, `buy_ticket`, and recorded answers offline | The agent goes through the same checkout as a person |
 | Quality | 155 Vitest tests, browser flows for every step, copy checked on every screen | The demo runs the same way every time |
 
