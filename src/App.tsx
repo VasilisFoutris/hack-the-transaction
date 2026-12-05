@@ -8,12 +8,18 @@ import { Step5 } from './steps/5/Step';
 import { Step6 } from './steps/6/Step';
 import { Step7 } from './steps/7/Step';
 import { STEPS, stepAt } from './steps/steps';
+import { Consent } from './signin/Consent';
+import { ShopCallback } from './signin/ShopCallback';
 
 const SCREENS: Record<number, ComponentType> = { 1: Step1, 2: Step2, 3: Step3, 4: Step4, 5: Step5, 6: Step6, 7: Step7 };
 const FIRST = STEPS[0].path;
 
+/** Sign in with Cosign: Cosign's consent page and the demo shops' callbacks, outside the seven steps. */
+const CONSENT = '/cosign/authorize';
+const isCallback = (path: string) => /^\/shop\/[a-z-]+\/callback$/.test(path);
+
 /** A route this app knows, or the first step: "/" and anything unknown land on /problem. */
-const known = (path: string) => (stepAt(path) ? path : FIRST);
+const known = (path: string) => (stepAt(path) || path === CONSENT || isCallback(path) ? path : FIRST);
 
 export function App() {
   const [path, setPath] = useState(() => known(window.location.pathname));
@@ -33,10 +39,11 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const step = stepAt(path) ?? STEPS[0];
+  const step = stepAt(path);
 
-  // The presenter's clicker: right arrow for the next step, left for the previous one.
+  // The presenter's clicker: right arrow for the next step, left for the previous one. Off outside the steps.
   useEffect(() => {
+    if (!step) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const t = e.target as HTMLElement | null;
@@ -48,6 +55,7 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [step, go]);
 
+  if (!step) return path === CONSENT ? <Consent /> : <ShopCallback path={path} go={go} />;
   const Screen = SCREENS[step.n];
   return (
     <Shell step={step} go={go}>
