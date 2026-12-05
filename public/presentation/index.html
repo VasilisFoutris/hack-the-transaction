@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<title>cosign</title>
+<script src="/presentation/assets/js/gsap.min.js"></script>
+<style>
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+@font-face { font-family: "Inter"; src: url("/presentation/assets/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+:root {
+  --ink: #0d1424; --muted: #5b6577; --faint: #8a94a6; --line: #e3e8f0;
+  --surface: #f3f5f9; --white: #ffffff;
+  --blue: #0A5DFE; --blue-soft: #e8efff; --red: #e5484d; --red-soft: #fdecec; --green: #3aa56a; --green-soft: #e7f5ec;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--white); }
+body { font-family: "Inter", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; transform-origin: 0 0; }
+#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+.slide { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--white); }
+.slide.tint { background: var(--surface); }
+h1, h2, h3 { font-weight: 500; letter-spacing: -0.022em; }
+h2.title { position: absolute; left: 120px; top: 150px; width: 1680px; font-size: 64px; line-height: 1.12; }
+.mark { position: absolute; left: 120px; top: 64px; width: 56px; height: 56px; transform-origin: 0 0; }
+.muted { color: var(--muted); }
+.blue { color: var(--blue); } .red { color: var(--red); } .green { color: var(--green); }
+.card { background: var(--white); border: 1px solid var(--line); border-radius: 24px; }
+.pill { display: inline-block; font-size: 28px; font-weight: 500; padding: 8px 22px; border-radius: 999px; border: 1.5px solid currentColor; }
+[data-morph] { transform-origin: 0 0; }
+#s8 h2.title { top: 120px; }
+#s8 .views { position: absolute; left: 120px; top: 250px; width: 1680px; display: grid; grid-template-columns: 340px 1280px; column-gap: 60px; row-gap: 30px; align-items: center; }
+#s8 .vcap { font-size: 34px; line-height: 1.2; font-weight: 500; }
+#s8 .vimg img { display: block; border-radius: 16px; border: 1px solid var(--line); background: #fff; box-shadow: 0 10px 30px rgba(13,20,36,.08); }
+#s11 .story { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #fff; cursor: pointer; display: block; }
+
+/* 1 case */
+.mark.br { left: auto; top: auto; right: 120px; bottom: 64px; }
+.mark.tr { left: auto; right: 120px; }
+#s1 .lead { position: absolute; left: 120px; top: 150px; width: 1680px; font-size: 72px; line-height: 1.1; }
+#s1 .scen { position: absolute; left: 120px; top: 300px; width: 1680px; font-size: 44px; color: var(--muted); }
+.hero-num, #s7 .big68, #s7 .big2 { position: absolute; font-size: 240px; font-weight: 500; letter-spacing: -0.05em; line-height: 1; }
+#s1 .hero-num { left: 110px; top: 380px; }
+#s1 .under { position: absolute; left: 120px; top: 650px; width: 1680px; font-size: 44px; }
+#s1 .foot { position: absolute; left: 120px; top: 880px; width: 1500px; font-size: 40px; color: var(--muted); }
+
+/* 2 solution */
+#s2 .hero { position: absolute; left: 120px; top: 120px; width: 200px; height: 200px; }
+#s2 .motto { position: absolute; left: 380px; top: 128px; width: 1420px; font-size: 64px; line-height: 1.14; }
+#s2 .motto span { display: block; }
+#s2 .motto .motto-b { font-size: 40px; color: #5b6475; margin-top: 10px; }
+#s2 .grid { position: absolute; left: 120px; top: 440px; width: 1680px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+#s2 .grid .card { padding: 44px 48px; height: 250px; display: flex; align-items: center; }
+#s2 .grid h3 { font-size: 52px; line-height: 1.15; }
+#s2 .grid .signed { border-color: var(--blue); }
+#s2 .grid .signed h3 { color: var(--blue); }
+
+/* 3 verification */
+#s3 .beats { position: absolute; left: 120px; top: 300px; width: 1680px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+#s3 .beat { position: relative; padding: 44px 36px; height: 680px; }
+#s3 .beat h3 { font-size: 50px; line-height: 1.14; }
+#s3 .beat ul { list-style: none; display: grid; gap: 16px; margin-top: 34px; }
+#s3 .beat li { font-size: 40px; line-height: 1.2; padding-left: 52px; position: relative; }
+#s3 .beat li::before { content: ""; position: absolute; left: 0; top: 7px; width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--blue); box-sizing: border-box; }
+#s3 .beat li::after { content: ""; position: absolute; left: 12px; top: 13px; width: 8px; height: 15px; border: solid var(--blue); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+#s3 .focus { position: absolute; top: 300px; width: 533px; height: 680px; border: 3px solid var(--blue); border-radius: 26px; pointer-events: none; }
+#s3 .via { position: absolute; left: 36px; right: 36px; bottom: 36px; height: 162px; border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px; background: var(--surface); }
+#s3 .via b { display: block; font-size: 34px; font-weight: 600; letter-spacing: -0.02em; }
+#s3 .via b.stripe { color: #635BFF; }
+#s3 .via span { display: block; font-size: 28px; line-height: 1.3; color: var(--muted); margin-top: 4px; }
+
+/* 4 user */
+#s4 .phones { position: absolute; left: 120px; top: 290px; width: 1680px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; }
+#s4 .phone { display: flex; flex-direction: column; align-items: center; }
+#s4 .phone .frame { width: 300px; height: 620px; border-radius: 40px; border: 10px solid var(--ink); overflow: hidden; background: var(--surface); }
+#s4 .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+#s4 .phone p { margin-top: 26px; font-size: 36px; line-height: 1.2; text-align: center; width: 390px; }
+#s4 .phone.ask .frame { border-color: var(--blue); }
+
+/* 5 architecture */
+#s5 svg.wires { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#s5 .box { position: absolute; padding: 28px 32px; display: flex; flex-direction: column; justify-content: center; }
+#s5 .box h3 { font-size: 40px; line-height: 1.15; }
+#s5 .box p { font-size: 30px; line-height: 1.3; color: var(--muted); margin-top: 8px; }
+#s5 .fan { left: 120px; top: 440px; width: 280px; height: 200px; border-color: var(--green); }
+#s5 .shop { left: 470px; top: 440px; width: 300px; height: 200px; }
+#s5 .cos { left: 840px; top: 340px; width: 440px; height: 400px; border: 3px solid var(--blue); padding: 30px 36px; justify-content: flex-start; }
+#s5 .cos .head { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+#s5 .cos .head img { width: 64px; height: 64px; }
+#s5 .cos h3 { color: var(--blue); }
+#s5 .cos ul, #s5 .pay ul { list-style: none; display: grid; gap: 12px; }
+#s5 .cos li, #s5 .pay li { font-size: 34px; line-height: 1.2; padding-left: 28px; position: relative; }
+#s5 .cos li::before, #s5 .pay li::before { content: ""; position: absolute; left: 0; top: 15px; width: 12px; height: 12px; border-radius: 50%; background: var(--blue); }
+#s5 .pay li::before { background: var(--ink); }
+#s5 .pay { left: 1350px; top: 340px; width: 450px; height: 400px; padding: 30px 36px; justify-content: flex-start; }
+#s5 .pay ul { margin-top: 26px; gap: 18px; }
+#s5 .brand { font-size: 56px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+#s5 .brand.stripe { color: #635BFF; }
+#s5 .bank { left: 840px; top: 120px; width: 440px; height: 150px; }
+#s5 .audit { left: 840px; top: 808px; width: 440px; height: 150px; }
+#s5 .oidc { position: absolute; left: 470px; top: 712px; width: 300px; font-size: 30px; line-height: 1.25; color: var(--blue); text-align: center; }
+
+/* 6 tech */
+#s6 .row-h { position: absolute; left: 120px; font-size: 30px; color: var(--muted, #64748b); margin: 0; }
+#s6 .row-h.r1 { top: 300px; } #s6 .row-h.r2 { top: 600px; }
+#s6 .logos { position: absolute; left: 120px; width: 1680px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px; }
+#s6 .logos.r1 { top: 350px; } #s6 .logos.r2 { top: 650px; }
+#s6 .logo-tile { height: 196px; box-sizing: border-box; padding: 26px 10px 20px; border: 2px solid var(--line); border-radius: 20px; background: #fff; display: flex; flex-direction: column; align-items: center; text-align: center; }
+#s6 .logo-tile.svc { border-color: color-mix(in srgb, var(--blue) 45%, var(--line)); }
+#s6 .logo-tile img { width: 76px; height: 76px; object-fit: contain; margin-bottom: 16px; }
+#s6 .logo-tile h3 { font-size: 28px; line-height: 1.1; margin: 0; font-weight: 500; white-space: nowrap; }
+#s6 .logo-tile p { font-size: 22px; line-height: 1.2; margin: 6px 0 0; color: var(--muted, #64748b); white-space: nowrap; }
+#s6 .next { position: absolute; left: 120px; top: 828px; width: 1680px; padding: 32px 44px; }
+#s6 .next h3 { font-size: 40px; line-height: 1.2; }
+
+/* 7 metrics */
+#s7 .sim { position: absolute; right: 120px; top: 64px; color: #b26a00; background: #fff6e5; }
+#s7 .big68 { left: 110px; top: 330px; }
+#s7 .was { position: absolute; left: 120px; top: 380px; font-size: 120px; font-weight: 500; letter-spacing: -0.04em; line-height: 1; color: var(--faint); text-decoration: line-through; text-decoration-thickness: 8px; }
+#s7 .big2 { left: 560px; top: 330px; }
+#s7 .cap { position: absolute; left: 120px; top: 600px; width: 1680px; font-size: 44px; color: var(--muted); }
+#s7 .facts { position: absolute; left: 120px; top: 760px; width: 1680px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+#s7 .facts .card { padding: 34px 40px; font-size: 40px; line-height: 1.22; height: 190px; display: flex; align-items: center; }
+#s7 .facts .card p { margin: 0; }
+
+/* 8 admin */
+#s8 .tiles { position: absolute; left: 120px; top: 290px; width: 1680px; height: 700px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 28px; }
+#s8 .tile { background: var(--white); border: 1px solid var(--line); border-radius: 22px; padding: 18px 18px 14px; display: flex; flex-direction: column; width: 826px; height: 336px; }
+#s8 .tiles[data-count="5"] .tile, #s8 .tiles[data-count="6"] .tile { width: 541px; }
+#s8 .tile .img { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+#s8 .tile img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; }
+#s8 .tile p { font-size: 30px; color: var(--muted); text-align: center; margin-top: 10px; }
+
+/* 9 business */
+#s9 .price { position: absolute; left: 120px; top: 330px; width: 800px; }
+#s9 .stadium { position: absolute; left: 1060px; top: 330px; width: 740px; }
+#s9 .formula { font-size: 136px; font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
+#s9 .stadium .formula { color: var(--green); }
+#s9 .eg { font-size: 40px; line-height: 1.25; color: var(--muted); margin-top: 22px; }
+#s9 .rules { position: absolute; left: 120px; top: 760px; width: 1680px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+#s9 .rules p { font-size: 40px; line-height: 1.25; padding-left: 40px; position: relative; }
+#s9 .rules p::before { content: ""; position: absolute; left: 0; top: 18px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); }
+#s9 .rules p.g::before { background: var(--green); }
+
+/* 10 close */
+#s10 .hero { position: absolute; left: 860px; top: 150px; width: 200px; height: 200px; }
+#s10 .motto { position: absolute; left: 210px; top: 420px; width: 1500px; text-align: center; font-size: 72px; line-height: 1.14; }
+#s10 .motto span { display: block; }
+#s10 .motto .motto-b { font-size: 44px; color: #5b6475; margin-top: 12px; }
+#s10 .url { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; top: 660px; font-size: 48px; font-weight: 500; color: var(--white); background: var(--ink); border-radius: 14px; padding: 20px 44px; letter-spacing: -0.01em; }
+#s10 .try { position: absolute; left: 0; width: 1920px; top: 800px; text-align: center; font-size: 40px; color: var(--muted); }
+#s10 .wm { position: absolute; left: 0; right: 0; margin: 0 auto; top: 950px; height: 52px; }
+
+/* new technical deck */
+#n1 .hero { position: absolute; left: 860px; top: 140px; width: 200px; height: 200px; }
+#n1 .motto { position: absolute; left: 160px; top: 400px; width: 1600px; text-align: center; font-size: 80px; line-height: 1.12; }
+#n1 .motto span { display: block; }
+#n1 .motto .motto-b { font-size: 46px; color: #5b6475; margin-top: 14px; }
+#n1 .problem { position: absolute; left: 160px; width: 1600px; top: 700px; text-align: center; font-size: 44px; line-height: 1.3; }
+#n1 .problem.b { top: 770px; color: var(--muted); }
+.flow, .seq { position: absolute; left: 120px; width: 1680px; display: flex; align-items: center; justify-content: space-between; }
+#n2 .flow { top: 330px; }
+.flow .arrow, .seq .arrow { width: 80px; height: 24px; flex: none; }
+#n2 .fbox { width: 460px; height: 440px; padding: 40px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.fbox h3, .step h3 { font-size: 52px; line-height: 1.1; }
+.fbox p, .step p { font-size: 32px; line-height: 1.3; color: var(--muted); }
+.fbox code, .step code, .release code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 28px; background: var(--surface); border-radius: 10px; padding: 8px 14px; align-self: flex-start; }
+.card.signed { border: 3px solid var(--blue); }
+.card.signed h3 { color: var(--blue); }
+#n3 .mandate { position: absolute; left: 120px; top: 300px; width: 720px; height: 640px; padding: 48px 56px; border: 3px solid var(--blue); display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+#n3 .mandate .cap { font-size: 32px; color: var(--muted); }
+#n3 .mandate .row { display: flex; align-items: baseline; gap: 24px; }
+#n3 .mandate .row b { font-size: 96px; font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; }
+#n3 .mandate .row span { font-size: 36px; color: var(--muted); }
+#n3 .mandate .sig { font-size: 36px; color: var(--blue); margin-top: 8px; }
+.points { position: absolute; list-style: none; display: grid; gap: 40px; }
+#n3 .points { left: 960px; top: 380px; width: 840px; }
+.points li { font-size: 44px; line-height: 1.2; padding-left: 48px; position: relative; }
+.points li::before { content: ""; position: absolute; left: 0; top: 18px; width: 18px; height: 18px; border-radius: 50%; background: var(--blue); }
+#n5 .prows { position: absolute; left: 120px; top: 320px; width: 1680px; display: grid; gap: 34px; }
+#n5 .prow { display: flex; align-items: center; gap: 36px; }
+#n5 .ic { width: 96px; height: 96px; border-radius: 26px; background: var(--blue-soft); display: grid; place-items: center; flex: none; }
+#n5 .ic svg { width: 52px; height: 52px; }
+#n5 .prow p { font-size: 52px; line-height: 1.15; }
+#n7 .seq { top: 290px; }
+#n7 .step { width: 460px; height: 250px; padding: 36px 40px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+#n7 .step code, #n7 .release code { font-size: 40px; padding: 8px 18px; }
+#n7 .release { position: absolute; left: 120px; top: 580px; width: 460px; height: 170px; padding: 28px 40px; display: flex; flex-direction: column; justify-content: center; gap: 12px; border-style: dashed; border-width: 2px; }
+#n7 .release p { font-size: 32px; color: var(--muted); }
+#n7 .points.fs { left: 680px; top: 600px; width: 1120px; gap: 26px; }
+#n7 .points.fs li { font-size: 38px; }
+#s9 .billflow { position: absolute; left: 1060px; top: 300px; width: 740px; display: grid; gap: 28px; }
+#s9 .bstep { padding: 30px 40px; height: 190px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+#s9 .bstep h3 { font-size: 52px; line-height: 1; }
+#s9 .bstep p { font-size: 34px; line-height: 1.25; color: var(--muted); }
+#s9 .bstep .brand { font-size: 52px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; color: #635BFF; }
+</style>
+</head>
+<body>
+<script type="application/hyperframes-slideshow+json">
+{
+  "slides": [
+    {
+      "sceneId": "story",
+      "notes": "1:00. Click the video to start it. The slides follow on their own when it ends."
+    },
+    {
+      "sceneId": "open",
+      "notes": "0:18. Say goodbye to AI scalpers and hello to agentic shopping signed by a real person. AI agents now buy tickets for people. A shop can't tell a fan's agent from a scalper's thousand accounts. cosign fixes that."
+    },
+    {
+      "sceneId": "human",
+      "notes": "0:25. First we check that the buyer is a real person. They log in at their bank through the Open Bank Project sandbox with DirectLogin. Then we check their account at the bank. They get a Human Pass signed with ES256. Each shop sees only its own pairwise code for them."
+    },
+    {
+      "sceneId": "limit",
+      "notes": "0:20. Next the buyer sets a limit for their agent. Their passkey signs the mandate with Touch ID. Here it allows one ticket up to 80 euros for one hour. The server verifies the signature as well as the amount and the expiry. Anything over the limit comes back to them."
+    },
+    {
+      "sceneId": "arch",
+      "notes": "0:25. Before any payment the shop asks cosign. We check for a real person and for the signed limit. We check the cap of 2 per person across every shop. Stripe's card fingerprint makes sure one card serves one Pass. Only then does Stripe confirm the PaymentIntent."
+    },
+    {
+      "sceneId": "privacy",
+      "notes": "0:15. Privacy holds at every step. Shops sign the buyer in with OpenID Connect and PKCE and get a pairwise code. The audit log keeps a code for every decision. Shared cards get flagged."
+    },
+    {
+      "sceneId": "tech",
+      "notes": "0:10. It all runs on real test services. We built it with React and Netlify and covered it with 155 tests and browser flows."
+    },
+    {
+      "sceneId": "fairshare",
+      "notes": "0:18. Shops connect through a fair-share API with their own key. They reserve a ticket and then confirm or release it. All holds for one person live in one record. Conditional writes stop two shops from overselling one cap."
+    },
+    {
+      "sceneId": "admin",
+      "notes": "0:08. Shops see every attempt and the audit log. Organisers get a bill."
+    },
+    {
+      "sceneId": "business",
+      "notes": "0:20. The organiser pays 30 cents or 1 percent of face value if that is higher. Their card is saved with a Stripe SetupIntent. We charge it once at close with an idempotency key. Fans and shops pay nothing and blocked attempts are never billed."
+    },
+    {
+      "sceneId": "close",
+      "notes": "0:06. Try it yourself at cosign-demo.netlify.app. Thank you."
+    }
+  ]
+}
+</script>
+
+<div id="root" data-composition-id="deck" data-start="0" data-duration="110" data-width="1920" data-height="1080">
+
+<!-- 0 The story -->
+<div class="slide" id="s11" data-composition-id="story" data-start="0" data-duration="10" data-width="1920" data-height="1080" data-scene="story" data-from="0" data-len="10" data-label="The story">
+  <video class="story" src="/presentation/assets/video/cosign-story.mp4" playsinline muted preload="auto" aria-label="A real-life example in one minute"></video>
+</div>
+<!-- 1 Opener -->
+<div class="slide" id="n1" data-composition-id="open" data-start="10" data-duration="10" data-width="1920" data-height="1080" data-scene="open" data-from="10" data-len="10" data-label="Opener">
+  <img class="hero" data-morph="symbol" src="/presentation/assets/logo/Cosign-Symbol-blue.png" alt="cosign" />
+  <h1 class="motto" data-enter><span class="motto-a">Say goodbye to AI scalpers</span> <span class="motto-b">and hello to agentic shopping signed by a real person</span></h1>
+  <p class="problem" data-enter>AI agents now buy tickets for people.</p>
+  <p class="problem b" data-enter>A shop can't tell a fan's agent from a scalper's thousand accounts.</p>
+</div>
+
+<!-- 2 Real person -->
+<div class="slide tint" id="n2" data-composition-id="human" data-start="20" data-duration="10" data-width="1920" data-height="1080" data-scene="human" data-from="20" data-len="10" data-label="A real person">
+  <img class="mark tr" data-morph="symbol" src="/presentation/assets/logo/Cosign-Symbol-blue.png" alt="" />
+  <h2 class="title" data-enter>How cosign knows it's a real person</h2>
+  <div class="flow">
+    <div class="fbox card" data-enter><h3>The bank</h3><p>Open Bank Project sandbox v5.1.0</p><code>POST /my/logins/direct</code><code>GET /my/accounts</code></div>
+    <svg class="arrow" viewBox="0 0 80 24" fill="none" data-enter="draw-svg"><path d="M4 12 H 70" stroke="#0A5DFE" stroke-width="3" stroke-linecap="round"/><path d="M62 4 L72 12 L62 20" stroke="#0A5DFE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="fbox card signed" data-morph="pass" data-enter><h3>Human Pass</h3><p>A token signed with ES256</p></div>
+    <svg class="arrow" viewBox="0 0 80 24" fill="none" data-enter="draw-svg"><path d="M4 12 H 70" stroke="#0A5DFE" stroke-width="3" stroke-linecap="round"/><path d="M62 4 L72 12 L62 20" stroke="#0A5DFE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="fbox card" data-enter><h3>A code per shop</h3><code>ps_f2fa1d2fdc427bbb</code><p>Each shop gets its own code and never a name</p></div>
+  </div>
+</div>
+
+<!-- 3 Signed limit -->
+<div class="slide" id="n3" data-composition-id="limit" data-start="30" data-duration="10" data-width="1920" data-height="1080" data-scene="limit" data-from="30" data-len="10" data-label="The signed limit">
+  <img class="mark" data-morph="symbol" src="/presentation/assets/logo/Cosign-Symbol-blue.png" alt="" />
+  <h2 class="title" data-enter>A passkey signs the agent's limit</h2>
+  <div class="mandate card" data-morph="pass" data-enter>
+    <p class="cap">An AP2-shaped mandate</p>
+    <div class="row"><b>1</b><span>ticket</span></div>
+    <div class="row"><b>€80</b><span>at most</span></div>
+    <div class="row"><b>1 hour</b><span>until it expires</span></div>
+    <p class="sig">Signed with Touch ID</p>
+  </div>
+  <ul class="points">
+    <li data-enter>The server verifies the signature</li>
+    <li data-enter>It checks the amount and the expiry</li>
+    <li data-enter>Anything over the limit goes back to the buyer first</li>
+  </ul>
+</div>
+
+<!-- 4 Architecture -->
+<div class="slide tint" id="s5" data-composition-id="arch" data-start="40" data-duration="10" data-width="1920" data-height="1080" data-scene="arch" data-from="40" data-len="10" data-label="Architecture">
+  <svg class="wires" viewBox="0 0 1920 1080" fill="none" stroke-linecap="round">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6577"/></marker>
+      <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0A5DFE"/></marker>
+    </defs>
+    <path class="wire" d="M412 540 H 456" stroke="#5b6577" stroke-width="3" marker-end="url(#ah)" data-enter="draw" />
+    <path class="wire" d="M782 540 H 826" stroke="#0A5DFE" stroke-width="3" marker-end="url(#ab)" data-enter="draw" />
+    <path class="wire" d="M1060 282 V 326" stroke="#0A5DFE" stroke-width="3" marker-end="url(#ab)" data-enter="draw" />
+    <path class="wire" d="M1292 540 H 1336" stroke="#5b6577" stroke-width="3" marker-end="url(#ah)" data-enter="draw" />
+    <path class="wire" d="M1060 752 V 796" stroke="#0A5DFE" stroke-width="3" marker-end="url(#ab)" data-enter="draw" />
+    <path class="wire" d="M620 652 V 700" stroke="#0A5DFE" stroke-width="3" stroke-dasharray="6 8" data-enter="draw" />
+  </svg>
+  <h2 class="title" style="top:64px; left:120px; width:640px" data-enter>One check before every payment</h2>
+  <div class="box card fan" data-enter><h3>Buyer and agent</h3></div>
+  <div class="box card shop" data-enter><h3>The shop</h3><p>Inter Tickets and Milan Store</p></div>
+  <div class="box card cos" data-enter>
+    <div class="head"><img data-morph="symbol" src="/presentation/assets/logo/Cosign-Symbol-blue.png" alt="" /><h3>cosign checks</h3></div>
+    <ul data-morph="checks"><li>A real person</li><li>Within the limit</li><li>2 per person</li><li>One card per Pass</li></ul>
+  </div>
+  <div class="box card bank" data-enter><h3>Open Bank Project</h3><p>DirectLogin and an account check</p></div>
+  <div class="box card pay" data-enter><div class="brand stripe">stripe</div>
+    <ul><li>PaymentIntent after the checks</li><li>A fingerprint for every card</li><li>SetupIntent for the organiser</li></ul></div>
+  <div class="box card audit" data-enter><h3>Audit log</h3><p>A code in place of every name</p></div>
+  <p class="oidc" data-enter>Sign in with cosign over OpenID Connect</p>
+</div>
+
+<!-- 5 Privacy -->
+<div class="slide tint" id="n5" data-composition-id="privacy" data-start="50" data-duration="10" data-width="1920" data-height="1080" data-scene="privacy" data-from="50" data-len="10" data-label="Privacy and integrity">
+  <img class="mark tr" data-morph="symbol" src="/presentation/assets/logo/Cosign-Symbol-blue.png" alt="" />
+  <h2 class="title" data-enter>Privacy and integrity</h2>
+  <div class="prows">
+    <div class="prow" data-enter><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0A5DFE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7a4 4 0 1 1-3.5 6L5 19.5 3.5 18l1.5-1.5L3.5 15 5 13.5l1.5 1.5 4.5-4.5A4 4 0 0 1 15 7z"/></svg></div><p>Sign in with cosign uses OpenID Connect with PKCE</p></div>
+    <div class="prow" data-enter><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0A5DFE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></div><p>The shop gets a pairwise code instead of a name</p></div>
+    <div class="prow" data-enter><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0A5DFE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></div><p>The audit log stores a code for every decision</p></div>
+    <div class="prow" data-enter><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0A5DFE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg></div><p>Card fingerprints catch one card behind many Passes</p></div>
+  </div>
+</div>
+
+<!-- 6 Tech -->
+<div class="slide" id="s6" data-composition-id="tech" data-start="60" data-duration="10" data-width="1920" data-height="1080" data-scene="tech" data-from="60" data-len="10" data-label="Tech">
+  <img class="mark tr" data-morph="symbol" src="/presentation/assets/logo/Cosign-Symbol-blue.png" alt="" />
+  <h2 class="title" data-enter>Built on real test services</h2>
+  <p class="row-h r1" data-enter>The app</p>
+  <div class="logos r1">
+      <div class="logo-tile" data-enter="pop"><img src="/presentation/assets/brands/react.svg" alt="" /><h3>React 19</h3><p>The web app</p></div>
+      <div class="logo-tile" data-enter="pop"><img src="/presentation/assets/brands/typescript.svg" alt="" /><h3>TypeScript</h3><p>Front and back end</p></div>
+      <div class="logo-tile" data-enter="pop"><img src="/presentation/assets/brands/vite.svg" alt="" /><h3>Vite 8</h3><p>The build</p></div>
+      <div class="logo-tile" data-enter="pop"><img src="/presentation/assets/brands/tailwindcss.svg" alt="" /><h3>Tailwind 4</h3><p>The styles</p></div>
+      <div class="logo-tile" data-enter="pop"><img src="/presentation/assets/brands/netlify.svg" alt="" /><h3>Netlify</h3><p>Functions and Blobs</p></div>
+      <div class="logo-tile" data-enter="pop"><img src="/presentation/assets/brands/vitest.svg" alt="" /><h3>Vitest</h3><p>155 tests</p></div>
+  </div>
+  <p class="row-h r2" data-enter>Real services in test mode</p>
+  <div class="logos r2">
+      <div class="logo-tile svc" data-enter="pop"><img src="/presentation/assets/brands/obp.png" alt="" /><h3>Open Bank Project</h3><p>Sandbox bank check</p></div>
+      <div class="logo-tile svc" data-enter="pop"><img src="/presentation/assets/brands/stripe.svg" alt="" /><h3>Stripe</h3><p>Test mode payments</p></div>
+      <div class="logo-tile svc" data-enter="pop"><img src="/presentation/assets/brands/webauthn.svg" alt="" /><h3>WebAuthn</h3><p>Passkeys with Touch ID</p></div>
+      <div class="logo-tile svc" data-enter="pop"><img src="/presentation/assets/brands/openid.svg" alt="" /><h3>OpenID Connect</h3><p>Sign in with PKCE</p></div>
+      <div class="logo-tile svc" data-enter="pop"><img src="/presentation/assets/brands/claude.svg" alt="" /><h3>Claude</h3><p>The ticket agent</p></div>
+      <div class="logo-tile svc" data-enter="pop"><img src="/presentation/assets/brands/playwright.svg" alt="" /><h3>Playwright</h3><p>Browser flows</p></div>
+  </div>
+</div>
+
+<!-- 7 Fair share -->
+<div class="slide" id="n7" data-composition-id="fairshare" data-start="70" data-duration="10" data-width="1920" data-height="1080" data-scene="fairshare" data-from="70" data-len="10" data-label="Fair-share API">
+  <img class="mark tr" data-morph="symbol" src="/presentation/assets/logo/Cosign-Symbol-blue.png" alt="" />
+  <h2 class="title" data-enter>A fair-share API for shops</h2>
+  <div class="seq">
+    <div class="step card" data-enter><code>reserve</code><p>Hold a ticket on the buyer's cap</p></div>
+    <svg class="arrow" viewBox="0 0 80 24" fill="none" data-enter="draw-svg"><path d="M4 12 H 70" stroke="#0A5DFE" stroke-width="3" stroke-linecap="round"/><path d="M62 4 L72 12 L62 20" stroke="#0A5DFE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="step card signed" data-enter><code>approval</code><p>The buyer approves anything over the limit</p></div>
+    <svg class="arrow" viewBox="0 0 80 24" fill="none" data-enter="draw-svg"><path d="M4 12 H 70" stroke="#0A5DFE" stroke-width="3" stroke-linecap="round"/><path d="M62 4 L72 12 L62 20" stroke="#0A5DFE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="step card" data-enter><code>confirm</code><p>The sale counts</p></div>
+  </div>
+  <div class="release card" data-enter><code>release</code><p>An unpaid hold goes back</p></div>
+  <ul class="points fs">
+    <li data-enter>Each shop calls it with its own Basic auth key</li>
+    <li data-enter>All holds for one person live in one record</li>
+    <li data-enter>Etag writes keep two shops from overselling one cap</li>
+  </ul>
+</div>
+
+<!-- 8 Admin -->
+<div class="slide tint" id="s8" data-composition-id="admin" data-start="80" data-duration="10" data-width="1920" data-height="1080" data-scene="admin" data-from="80" data-len="10" data-label="The shop's side">
+  <img class="mark tr" data-morph="symbol" src="/presentation/assets/logo/Cosign-Symbol-blue.png" alt="" />
+  <h2 class="title" data-enter>What the shop and the organiser see</h2>
+  <div class="views">
+    <p class="vcap" data-enter>The shop sees a code instead of a name</p>
+    <div class="vimg" data-enter><img src="/presentation/assets/shots/shop-code.png" alt="The shop's view of a buyer" style="height:170px" /></div>
+    <p class="vcap" data-enter>Every decision is logged under that code</p>
+    <div class="vimg" data-enter><img src="/presentation/assets/shots/shop-audit.png" alt="The shop's audit log" style="width:1280px" /></div>
+    <p class="vcap" data-enter>The organiser gets one bill for every fair ticket</p>
+    <div class="vimg" data-enter><img src="/presentation/assets/shots/organiser-bill.png" alt="The organiser's bill" style="height:170px;padding:22px 26px 6px;box-sizing:border-box" /></div>
+  </div>
+</div>
+
+<!-- 9 Business -->
+<div class="slide" id="s9" data-composition-id="business" data-start="90" data-duration="10" data-width="1920" data-height="1080" data-scene="business" data-from="90" data-len="10" data-label="Business">
+  <img class="mark" data-morph="symbol" src="/presentation/assets/logo/Cosign-Symbol-blue.png" alt="" />
+  <h2 class="title" data-enter>Organisers pay per ticket sold through cosign</h2>
+  <div class="price" data-enter>
+    <div class="formula">€0.30 or 1%</div>
+    <p class="eg">of face value if that is higher</p>
+  </div>
+  <div class="billflow">
+    <div class="bstep card" data-enter><div class="brand stripe">stripe</div><p>A SetupIntent saves the organiser's card</p></div>
+    <div class="bstep card" data-enter><h3>At close</h3><p>One off-session charge with an idempotency key</p></div>
+  </div>
+  <div class="rules">
+    <p class="g" data-enter>Fans and shops pay nothing</p>
+    <p data-enter>Blocked attempts are never billed</p>
+    <p data-enter>Clubs first and then any limited drop</p>
+  </div>
+</div>
+
+<!-- 10 Close -->
+<div class="slide" id="s10" data-composition-id="close" data-start="100" data-duration="10" data-width="1920" data-height="1080" data-scene="close" data-from="100" data-len="10" data-label="Close">
+  <img class="hero" data-morph="symbol" src="/presentation/assets/logo/Cosign-Symbol-blue.png" alt="cosign" />
+  <h1 class="motto" data-enter><span class="motto-a">Say goodbye to AI scalpers</span> <span class="motto-b">and hello to agentic shopping signed by a real person</span></h1>
+  <p class="url" data-enter>cosign-demo.netlify.app</p>
+  <p class="try" data-enter>Try the demo yourself on real test services</p>
+  <img class="wm" src="/presentation/assets/logo/cosign-wordmark-blue.png" alt="cosign" data-enter />
+</div>
+</div>
+<script>
+(function () {
+  var TOTAL = 110;
+  var tl = gsap.timeline({ paused: true });
+  document.querySelectorAll("[data-at],[data-until]").forEach(function (el) {
+    var at = el.dataset.at ? parseFloat(el.dataset.at) : null;
+    var until = el.dataset.until ? parseFloat(el.dataset.until) : null;
+    if (at !== null) { gsap.set(el, { opacity: 0 }); tl.set(el, { opacity: 0 }, 0); tl.set(el, { opacity: 1 }, at); }
+    if (until !== null) { tl.set(el, { opacity: 0 }, until); }
+  });
+  document.querySelectorAll(".slide").forEach(function (el) {
+    var a = parseFloat(el.dataset.from), b = a + parseFloat(el.dataset.len);
+    gsap.set(el, { display: a === 0 ? "block" : "none" });
+    tl.set(el, { display: a === 0 ? "block" : "none" }, 0);
+    if (a > 0) tl.set(el, { display: "block" }, a);
+    if (b < TOTAL) tl.set(el, { display: "none" }, b);
+  });
+  tl.set({}, {}, TOTAL);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["deck"] = tl;
+  // One timeline per slide scene, so the player lists the slides as scenes.
+  document.querySelectorAll(".slide").forEach(function (el) {
+    var st = gsap.timeline({ paused: true }); st.set({}, {}, parseFloat(el.dataset.len));
+    window.__timelines[el.dataset.scene] = st;
+  });
+  window.__cosignTl = tl;
+  tl.seek(0);
+
+  // Optional tiles: a tile whose image is missing drops out and the grid re-flows.
+  document.querySelectorAll("[data-optional] img").forEach(function (img) {
+    function drop() {
+      var tile = img.closest("[data-optional]"); var grid = tile && tile.parentElement;
+      if (tile) tile.remove();
+      if (grid) grid.dataset.count = grid.children.length;
+    }
+    function keep() { var grid = img.closest(".tiles"); if (grid) grid.dataset.count = grid.children.length; }
+    if (img.complete) { img.naturalWidth ? keep() : drop(); }
+    img.addEventListener("error", drop); img.addEventListener("load", keep);
+  });
+
+  var slides = Array.prototype.map.call(document.querySelectorAll(".slide"), function (el) {
+    return { el: el, start: parseFloat(el.dataset.from), end: parseFloat(el.dataset.from) + parseFloat(el.dataset.len) };
+  });
+  var island = JSON.parse(document.querySelector('script[type="application/hyperframes-slideshow+json"]').textContent);
+  var stops = [];
+  island.slides.forEach(function (s, i) {
+    var sl = slides[i];
+    if (s.fragments && s.fragments.length) s.fragments.forEach(function (f) { stops.push(f); });
+    else stops.push(sl.start + (sl.end - sl.start) * 0.5);
+  });
+
+  // Standalone: opened straight from disk or with ?standalone, no player around it.
+  var standalone = !/[?&]player/.test(location.search);
+  var stopIndex = 0;
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    document.documentElement.style.background = "#0d1424";
+    document.body.style.transform = "translate(" + (window.innerWidth - 1920 * s) / 2 + "px," + (window.innerHeight - 1080 * s) / 2 + "px) scale(" + s + ")";
+    document.documentElement.style.width = "100vw"; document.documentElement.style.height = "100vh";
+  }
+  function showFor(t) {
+    slides.forEach(function (s) {
+      var on = t >= s.start && t < s.end;
+      s.el.style.visibility = on ? "visible" : "hidden"; s.el.style.opacity = on ? 1 : 0; s.el.style.pointerEvents = on ? "auto" : "none";
+    });
+  }
+  var stopSlide = [];
+  island.slides.forEach(function (s, i) { (s.fragments && s.fragments.length ? s.fragments : [0]).forEach(function () { stopSlide.push(i); }); });
+  var notesWin = null, started = null;
+  function paintNotes() {
+    if (!notesWin || notesWin.closed) return;
+    var i = stopSlide[stopIndex], s = island.slides[i], nx = island.slides[i + 1];
+    var d = notesWin.document;
+    var secs = function (n) { var m = /^(\d+):(\d\d)/.exec(n || ""); return m ? (+m[1]) * 60 + (+m[2]) : 0; };
+    var fmt = function (x) { return Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0"); };
+    var upto = 0, total = 0;
+    island.slides.forEach(function (sl, k) { total += secs(sl.notes); if (k <= i) upto += secs(sl.notes); });
+    d.getElementById("n").textContent = "Slide " + (i + 1) + " of " + island.slides.length + ", done by " + fmt(upto) + " / " + fmt(total);
+    d.getElementById("t").textContent = s.notes || "";
+    d.getElementById("x").textContent = nx ? "Next, " + slides[i + 1].el.dataset.label : "Last slide";
+  }
+  function openNotes() {
+    notesWin = window.open("", "cosign-notes", "width=760,height=560");
+    if (!notesWin) return;
+    notesWin.document.open();
+    notesWin.document.write('<!doctype html><title>cosign notes</title><body style="font:500 22px/1.45 Inter,system-ui,sans-serif;background:#0d1424;color:#fff;padding:28px;margin:0"><div style="display:flex;justify-content:space-between;color:#8a94a6;font-size:18px"><span id="n"></span><span id="c">0:00</span></div><p id="t" style="font-size:26px;margin:18px 0"></p><p id="x" style="color:#8a94a6;font-size:18px"></p><p style="color:#5b6577;font-size:15px">Arrows in this window move the deck too</p></body>');
+    notesWin.document.close();
+    notesWin.document.addEventListener("keydown", function (e) { onKey(e); });
+    started = started || Date.now();
+    setInterval(function () { if (notesWin && !notesWin.closed) { var s = Math.floor((Date.now() - started) / 1000); notesWin.document.getElementById("c").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); } }, 500);
+    paintNotes();
+  }
+  // Live motion, driven by each slide change: every change cancels whatever is still running,
+  // then the new slide's shared elements morph from where they were and the rest enter in order.
+  // A seeked frame always shows the finished state, so the deck looks the same however you got there.
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var EASE = "cubic-bezier(.2,.8,.2,1)";
+  function enter(el, i) {
+    var kind = el.dataset.enter || "up"; var delay = 80 * i;
+    if (kind === "draw" && el.getTotalLength) {
+      var len = el.getTotalLength();
+      el.animate([{ strokeDasharray: len + " " + len, strokeDashoffset: len }, { strokeDasharray: len + " " + len, strokeDashoffset: 0 }], { duration: 600, delay: delay, easing: EASE, fill: "backwards" });
+      return;
+    }
+    if (kind === "pop") {
+      el.animate([{ transform: "scale(.3) rotate(-10deg)", opacity: 0 }, { transform: "scale(1.08) rotate(2deg)", opacity: 1, offset: 0.7 }, { transform: "none", opacity: 1 }], { duration: 620, delay: 60 * i, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "backwards" });
+      return;
+    }
+    var from = kind === "fly" ? "translate(" + (i % 2 ? 160 : -160) + "px, 220px) rotate(" + (i % 2 ? 4 : -4) + "deg) scale(.7)"
+      : kind === "rise" ? "translateY(120px) scale(.94)" : "translateY(28px)";
+    el.animate([{ transform: from, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: kind === "fly" ? 720 : 560, delay: delay, easing: EASE, fill: "backwards" });
+  }
+  function morph(el, from, to) {
+    var s = el.offsetWidth ? to.width / el.offsetWidth : 1;
+    var dx = (from.left - to.left) / s, dy = (from.top - to.top) / s;
+    var sx = from.width / to.width, sy = from.height / to.height;
+    if (!isFinite(sx) || !isFinite(sy)) return false;
+    if (Math.abs(dx) < 2 && Math.abs(dy) < 2 && Math.abs(sx - 1) < 0.02) return false;
+    el.animate([{ transform: "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")" }, { transform: "none" }], { duration: 760, easing: EASE });
+    return true;
+  }
+  function stopMotion() { document.getAnimations().forEach(function (a) { if (a.effect && a.effect.target) a.cancel(); }); }
+  function morphRects(slideEl) {
+    var r = {};
+    slideEl.querySelectorAll("[data-morph]").forEach(function (el) { r[el.dataset.morph] = el.getBoundingClientRect(); });
+    return r;
+  }
+  function playIn(slideEl, rects) {
+    if (reduce) return;
+    var k = 0;
+    slideEl.querySelectorAll("[data-morph],[data-enter]").forEach(function (el) {
+      var key = el.dataset.morph;
+      if (key && rects[key] && morph(el, rects[key], el.getBoundingClientRect())) return;
+      if (el.dataset.enter !== undefined) enter(el, k++);
+    });
+  }
+  var shownSlide = null;
+  var story = document.querySelector("video.story");
+  if (story) story.addEventListener("ended", function () { if (slides[stopSlide[stopIndex]].el.contains(story)) go(stopIndex + 1); });
+  function go(i) {
+    stopIndex = Math.max(0, Math.min(stops.length - 1, i));
+    var next = stopSlide[stopIndex];
+    stopMotion();
+    var rects = shownSlide !== null && shownSlide !== next ? morphRects(slides[shownSlide].el) : {};
+    tl.seek(stops[stopIndex]);
+    if (shownSlide !== next) playIn(slides[next].el, rects);
+    if (story) { if (slides[next].el.contains(story)) { if (shownSlide !== next) { story.currentTime = 0; if (shownSlide !== null) story.play().catch(function () {}); } } else story.pause(); }
+    shownSlide = next;
+    paintNotes();
+  }
+  if (standalone) {
+    fit(); window.addEventListener("resize", fit);
+    var m = /[?&#]s(?:lide)?=(\d+)/.exec(location.search + location.hash);
+    go(m ? parseInt(m[1], 10) : 0);
+    window.__go = go; window.__stops = stops;
+    function onKey(e) {
+      if (e.key === "n" || e.key === "p") { openNotes(); return; }
+      if (["ArrowRight", "PageDown", " ", "Enter"].indexOf(e.key) >= 0) { e.preventDefault(); go(stopIndex + 1); }
+      if (["ArrowLeft", "PageUp", "Backspace"].indexOf(e.key) >= 0) { e.preventDefault(); go(stopIndex - 1); }
+      if (e.key === "Home") go(0);
+      if (e.key === "End") go(stops.length - 1);
+      if (e.key === "f") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("click", function (e) {
+      if (story && e.target === story) { story.paused ? story.play() : story.pause(); return; }
+      go(stopIndex + 1);
+    });
+  }
+
+})();
+</script>
+</body>
+</html>

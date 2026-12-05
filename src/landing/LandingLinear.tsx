@@ -415,9 +415,14 @@ export function LandingLinear({ go }: { go: (to: string) => void }) {
           <RouteLink to="/" go={go} className="cl-logo-link">
             <img src="/assets/logo/cosign-wordmark-blue.png" alt="cosign" className="cl-logo" />
           </RouteLink>
-          <RouteLink to="/problem" go={go} className="cl-btn cl-btn-dark cl-btn-sm">
-            Start the demo
-          </RouteLink>
+          <div className="cl-header-actions">
+            <a href="/presentation" className="cl-btn cl-btn-ghost cl-btn-sm">
+              Presentation
+            </a>
+            <RouteLink to="/problem" go={go} className="cl-btn cl-btn-dark cl-btn-sm cl-header-demo">
+              Start the demo
+            </RouteLink>
+          </div>
         </div>
       </header>
 

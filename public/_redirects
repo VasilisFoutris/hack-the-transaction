@@ -1,2 +1,4 @@
+# The pitch deck is a static page of its own.
+/presentation  /presentation/index.html  200
 # Every page route serves the app; /api functions keep their own paths.
 /*  /index.html  200
