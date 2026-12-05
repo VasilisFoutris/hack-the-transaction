@@ -11,7 +11,7 @@ import { issuerOf, signingKey, subKey } from '../identity/oidc';
 import { issuePass } from '../identity/pass';
 import { memoryStore } from '../store';
 import { authenticateClient, basicAuth, fairShareClientSecret } from './client';
-import { approvalStatus, confirm, decideApproval, release, reserve, type FairShareDeps } from './fairshare';
+import { approvalStatus, confirm, decideApproval, fairShareHeld, release, reserve, type FairShareDeps } from './fairshare';
 
 const ORIGIN = 'http://localhost:5173';
 const T0 = new Date('2026-12-05T10:00:00Z');
@@ -187,5 +187,18 @@ describe('mandate proof and ask (AC10.15 to 10.17)', () => {
     deps.at.t += 10 * 60_000 + 1;
     expect(await approvalStatus('inter-tickets', b.approvalId, deps)).toMatchObject({ status: 'expired' });
     expect(await readUsed(deps.store, capKey(maria.pass.personKey, DEMO.event, SECRETS.pseudonym))).toBe(0);
+  });
+});
+
+describe('the person checkout sees shop API holds', () => {
+  it('counts held tickets until they are confirmed, released or expired', async () => {
+    const deps = makeDeps();
+    const maria = await person(deps);
+    const ck = capKey(maria.pass.personKey, DEMO.event, SECRETS.pseudonym);
+    const r = await reserve('inter-tickets', buy({ idToken: await idToken(deps, maria) }, 2), deps);
+    expect(r.outcome).toBe('allowed');
+    expect(await fairShareHeld(deps.store, ck, deps.now())).toBe(2);
+    if (r.outcome === 'allowed') await release('inter-tickets', { reservationId: r.reservationId }, deps);
+    expect(await fairShareHeld(deps.store, ck, deps.now())).toBe(0);
   });
 });

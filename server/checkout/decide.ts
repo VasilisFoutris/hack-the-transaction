@@ -7,6 +7,7 @@ import { assertTestKey, cardFingerprint, chargeTicket, type PayDeps } from '../p
 import { getStore, type Store } from '../store';
 import { appendAudit } from './audit';
 import { addUsed, capKey, fitsCap, readUsed } from './cap';
+import { fairShareHeld } from '../fairshare/fairshare';
 import { getHold, heldFor } from './hold';
 import { mandateUsedKey, withinMandate } from './mandate';
 import { pseudonym } from './pseudonym';
@@ -112,7 +113,7 @@ async function run(req: PurchaseRequest, deps: CheckoutDeps): Promise<Run> {
 
   // 5. The cap, per person per event, at every shop. Tickets that live mandates hold count too,
   // except the ones held by the mandate this purchase runs under.
-  const held = await heldFor(store, ck, deps.now(), ownHold);
+  const held = (await heldFor(store, ck, deps.now(), ownHold)) + (await fairShareHeld(store, ck, deps.now()));
   if (!fitsCap(used + held, req.qty)) return finish('refused', 'cap_full', ps, used);
 
   // 6. Card and device. A live key stops here, before withFallback could replay around the guard.

@@ -94,6 +94,16 @@ function holding(doc: CapDoc, now: Date): number {
   return n;
 }
 
+/**
+ * What the shop API holds right now for one person and event. The person-facing checkout
+ * (server/checkout/decide.ts) adds this to its own count, so a purchase through either path
+ * cannot take a ticket the other has on hold.
+ */
+export async function fairShareHeld(store: Store, capKey: string, now: Date): Promise<number> {
+  const doc = await store.get<CapDoc>(docKey(capKey));
+  return doc?.res ? holding(doc, now) : 0;
+}
+
 /** Drops holds that ended more than a day ago, so the document stays small. */
 function prune(doc: CapDoc, now: Date): CapDoc {
   const cutoff = now.getTime() - 24 * 3600_000;
