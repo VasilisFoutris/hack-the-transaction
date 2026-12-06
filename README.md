@@ -303,3 +303,7 @@ Every call to the Open Bank Project, Stripe and Claude goes through `server/fall
 ## Prepared before the event
 
 The first version was built the night before the event from the plan in `docs/hack/plan.md`. The team built on it during the day.
+
+## Licence
+
+Copyright (c) 2026 the cosign authors. All rights reserved. No part of this repository may be used, copied or distributed without the authors' written permission. See [LICENSE](LICENSE).
